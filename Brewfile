@@ -7,16 +7,12 @@ brew "curl"
 brew "fd"
 # Command-line fuzzy finder written in Go
 brew "fzf"
-# Interact with Google Gemini AI models from the command-line
-brew "gemini-cli"
 # GitHub command-line tool
 brew "gh"
 # Open source programming language to build simple/reliable/efficient software
 brew "go"
 # Tools and libraries to manipulate images in many formats
 brew "imagemagick"
-# Tools and libraries to manipulate images in many formats
-brew "imagemagick@6"
 # Lightweight and flexible command-line JSON processor
 brew "jq"
 # YAML Parser
@@ -30,7 +26,7 @@ brew "ripgrep"
 # Cross-shell prompt for astronauts
 brew "starship"
 # Simplified and community-driven man pages
-brew "tldr"
+brew "tealdeer"
 # Terminal multiplexer
 brew "tmux"
 # Display directories as trees (with optional color/HTML output)
