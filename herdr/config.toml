@@ -68,6 +68,10 @@ agent_panel_sort = "priority"
 # Keep pane history across server restarts
 # pane_history = true
 
+# Experimental local Kitty graphics rendering for attached clients.
+# Requires a Kitty graphics-compatible outer terminal.
+kitty_graphics = true
+
 # CJK IME support for macOS (useful with Asian input methods)
 # switch_ascii_input_source_in_prefix = true
 # reveal_hidden_cursor_for_cjk_ime = true

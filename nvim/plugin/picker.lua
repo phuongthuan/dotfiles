@@ -603,11 +603,19 @@ nmap('<leader>fp', function()
 end, { desc = 'Pictures (fd)' })
 
 nmap('<leader>fc', function()
-  find_files(
-    { tool = 'fd', excludes = { '.DS_Store', '*.mov', '*.mp4' } },
-    { source = { name = 'Screenshots (fd)', cwd = env.SCREENSHOTS } }
-  )
-end, { desc = 'Screenshots (fd)' })
+  find_files({ tool = 'fd', excludes = { '.DS_Store', '*.mov', '*.mp4' } }, {
+    source = {
+      name = 'Screenshots (fd)',
+      cwd = env.SCREENSHOTS,
+      choose = function(item)
+        local path = vim.fn.fnamemodify(item, ':p')
+        vim.fn.setreg('+', path)
+        vim.notify(' ' .. path .. ' copied to clipboard ✔')
+        MiniPick.default_choose(item)
+      end,
+    },
+  })
+end, { desc = 'Screenshots (fd) - copy path to clipboard' })
 
 nmap('<leader>gbr', function()
   MiniExtra.pickers.git_branches(nil, { source = { name = ' Git branches' } })

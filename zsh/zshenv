@@ -1,1 +1,8 @@
 . "$HOME/.cargo/env"
+
+# Force image.nvim's Kitty backend to use direct (base64) transmission instead
+# of file-path transmission, which herdr does not support inside its panes.
+# See https://github.com/ogulcancelik/herdr/issues/494
+if [ "$HERDR_ENV" = "1" ] && [ -z "$SSH_TTY" ]; then
+  export SSH_TTY="$(tty 2>/dev/null)"
+fi

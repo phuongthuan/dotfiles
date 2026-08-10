@@ -231,17 +231,17 @@ function M.setup()
         return
       end
 
-      local choice = vim.fn.confirm('Auto-approve deployment in 4 minutes?', '&Yes\n&No', 1)
+      local choice = vim.fn.confirm('Auto-approve deployment in 3 minutes?', '&Yes\n&No', 1)
 
       if choice == 1 then
-        print('Auto checking and approving will start in 4 minutes 󰔟')
+        print('Auto checking and approving will start in 3 minutes 󰔟')
         vim.defer_fn(function()
           print('Auto checking and approving deployment 󰔟')
           local pr_number = get_pr_number()
           if pr_number then
             check_and_approve()
           end
-        end, 240000)
+        end, 180000)
       end
     end,
     desc = 'Auto approving deployment after pushed',
