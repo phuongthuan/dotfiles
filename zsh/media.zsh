@@ -1,6 +1,9 @@
 alias md='mpd'
 alias mc='mpc'
 
+export MPD_HOST=192.168.50.170
+export MPD_PORT=6600
+
 # start mpd server
 alias mds="mpd --no-daemon --verbose ~/.config/mpd/mpd.conf; echo ' Server was stopped 🔻';"
 
@@ -110,8 +113,11 @@ pls() {
   # otherwise search in database and add it into current playlist
   else
     echo -e "\n\033[32m'$1' not found in current playlist, searching in database ... 󰲸 \033[0m"
-    # Search song name in database
-    song_name="$(mpc search filename "$1" | head -n1)"
+    # Search song name in database by title first, fallback to filename
+    song_name="$(mpc search title "$1" | head -n1)"
+    if [ -z "$song_name" ]; then
+      song_name="$(mpc search filename "$1" | head -n1)"
+    fi
 
     if [ -z "$song_name" ]; then
       echo -e "\n\033[31m'$1' not found in the database 󰝛  \033[0m"
@@ -133,7 +139,6 @@ pls() {
 
   fi
 }
-
 
 # Rename last recoding video
 rlv() {
