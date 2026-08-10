@@ -27,6 +27,10 @@ local _default_excludes = {
   '.git/',
   'node_modules/',
   '.next/',
+  '/tmux/.tmux/',
+  'karabiner/automatic_backups/',
+  '.serena/',
+  '.ruby-lsp/',
   '.yarn/cache',
   'coverage/',
 
@@ -323,8 +327,16 @@ nmap('<leader>om', function()
 end, { desc = 'Open MPC' })
 
 mapper({ 'n', 'v' })('<leader>pw', function()
-  -- current word under cursor in the current buffer
-  local word = vim.fn.expand('<cword>')
+  -- word under cursor in normal mode, or the visual selection in visual mode
+  local mode = vim.fn.mode()
+  local word
+
+  if mode == 'v' or mode == 'V' or mode == '\22' then
+    vim.cmd('normal! "vy')
+    word = vim.fn.getreg('v')
+  else
+    word = vim.fn.expand('<cword>')
+  end
 
   local globs = nil
 
@@ -612,3 +624,13 @@ end, { desc = 'Spell Suggest Word' })
 nmap('<leader>ff', function()
   MiniExtra.pickers.visit_paths(nil, { source = { name = ' Frecently accessed files' } })
 end, { desc = 'Frecently Accessed' })
+
+nmap('<leader>fcl', function()
+  local excludes = {
+    'plugins/cache/',
+    'cache/',
+    '**/eh-claude-code/**',
+  }
+
+  find_files({ tool = 'fd', excludes = excludes }, { source = { name = ' Claude (fd)', cwd = '~/.claude/' } })
+end, { desc = '.claude (fd)' })

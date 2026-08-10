@@ -8,6 +8,8 @@ alias rv='ruby -v'
 alias nv='node -v'
 alias lv='lua -v'
 
+alias cc='clear'
+
 # treehouse
 alias th='treehouse'
 alias ths='treehouse status'
@@ -16,6 +18,10 @@ alias thp='treehouse prune --yes'
 alias thr='treehouse return'
 alias thh='treehouse --help'
 alias thu='treehouse update'
+
+# herdr
+alias hd='herdr'
+alias hdr='herdr server reload-config'
 
 # Open iCloud Drive
 alias ic='eval nvim $ICLOUD_DRIVE'
@@ -43,7 +49,6 @@ alias brd='brew doctor'
 # tmux
 alias t='tmux'
 alias ta='tmux attach -t'
-alias cc='clear && tmux clear-history'
 
 # tmuxinator
 alias tmx_prac='tmuxinator start prac'

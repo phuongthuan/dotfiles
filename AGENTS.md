@@ -174,6 +174,30 @@ vim.pack.add({
 
 For optional plugins, add to `extras/` and `vim.pack.add` there.
 
+### Plugin documentation
+
+Installed `vim.pack` plugins live at
+`~/.local/share/nvim/site/pack/core/opt/<plugin-name>/`. Read their docs
+before answering questions about a specific plugin's config or API instead of
+relying on training data, which may be stale. Run
+`ls <plugin-dir>` and `ls <plugin-dir>/doc` first — layout varies by plugin,
+falling into three patterns:
+
+- **Vim-help only** (most plugins: mini.\*, gitsigns.nvim, neogit,
+  nvim-treesitter, mason.nvim, ...): a single `doc/<name>.txt`. Read directly
+  as plain text, or use `:help <topic>` inside Neovim. If it reports "No help
+  for...", generate tags first:
+  `:helptags ~/.local/share/nvim/site/pack/core/opt/<plugin-name>/doc`
+- **Vim-help + supplementary Markdown** (oil.nvim, conform.nvim,
+  overseer.nvim, blink.cmp, codecompanion.nvim, kulala.nvim, render-markdown.nvim):
+  `doc/<name>.txt` is the entry point/reference; extra `doc/*.md` files
+  (`recipes.md`, `api.md`, `guides.md`, etc.) cover deep-dive topics — check
+  both.
+- **Markdown only, no `doc/` dir** (heirline.nvim, harpoon, image.nvim,
+  nvim-tmux-navigation, nvim-ts-autotag, xls-viewer.nvim): read `README.md`
+  at the plugin root, plus any other `.md` files present (e.g. heirline.nvim's
+  `cookbook.md`).
+
 ### Neovim conventions
 
 - No line numbers (`vim.o.number = false`) — intentional
@@ -182,8 +206,8 @@ For optional plugins, add to `extras/` and `vim.pack.add` there.
 - `require('utils')` is the single shared module (env, icons, colors, mappers)
 - Global table `_G.t = {}` available for shared state
   (`t.home = os.getenv('HOME')`)
-- Autocmd groups go through the `augroup(name)` helper in `autocmds.lua`,
-  which prefixes every group with `user` (e.g. `userhighlight_yanked_text`)
+- Autocmd groups go through the `augroup(name)` helper in `autocmds.lua`, which
+  prefixes every group with `user` (e.g. `userhighlight_yanked_text`)
 - Cursor stays centered after `n`/`N` search jumps (`nzzzv`/`Nzzzv`)
 - `.env` / `.env.*` files are auto-detected as filetype `sh`
 
@@ -207,9 +231,9 @@ blue:       #458588   light-blue: #83a598   green:   #b8bb26
 aqua:       #8ec07c   red:        #cc241d   yellow:  #fabd2f
 ```
 
-In tmux configs, reference via variables: `#{@aqua}`, `#{@purple}`, etc.
-Tmux prefix key is `` ` `` (backtick); window/pane navigation is integrated
-with Neovim (C-h/j/k/l); `allow-rename` is off.
+In tmux configs, reference via variables: `#{@aqua}`, `#{@purple}`, etc. Tmux
+prefix key is `` ` `` (backtick); window/pane navigation is integrated with
+Neovim (C-h/j/k/l); `allow-rename` is off.
 
 ## Reference Files
 
