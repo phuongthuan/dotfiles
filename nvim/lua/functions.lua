@@ -31,6 +31,86 @@ function M.get_pr_number()
   return nil
 end
 
+--- Rename the most recently modified file matching an extension in ~/Pictures/screenshots
+---@param ext string File extension without the dot (e.g. 'mov', 'png')
+---@param label string Human-readable label for notifications (e.g. 'recording video', 'screenshot')
+---@param ext string File extension without the dot (e.g. 'mov', 'png')
+---@param label string Human-readable label for notifications (e.g. 'recording video', 'screenshot')
+---@return string|nil
+local function get_latest_screenshot_file(ext, label)
+  local dir = vim.fn.expand('~/Pictures/screenshots')
+  local files = vim.fn.glob(dir .. '/*.' .. ext, false, true)
+
+  if vim.tbl_isempty(files) then
+    vim.notify(string.format('No %s found ❌', label), vim.log.levels.ERROR)
+    return nil
+  end
+
+  table.sort(files, function(a, b)
+    return vim.fn.getftime(a) > vim.fn.getftime(b)
+  end)
+  return files[1]
+end
+
+local function rename_latest_screenshot_file(ext, label)
+  local latest = get_latest_screenshot_file(ext, label)
+  if not latest then
+    return
+  end
+
+  vim.ui.input({ prompt = string.format('New name for latest %s: ', label) }, function(name)
+    if not name or vim.trim(name) == '' then
+      vim.notify('Cancelled 󰜺 ', vim.log.levels.INFO)
+      return
+    end
+
+    local destination = string.format('%s/%s.%s', vim.fn.fnamemodify(latest, ':h'), vim.trim(name), ext)
+    local ok, err = os.rename(latest, destination)
+
+    if ok then
+      vim.notify(string.format('Renamed %s!', label), vim.log.levels.INFO)
+    else
+      vim.notify(string.format('Failed to rename %s: %s', label, err), vim.log.levels.ERROR)
+    end
+  end)
+end
+
+function M.rename_last_video()
+  rename_latest_screenshot_file('mov', 'recording video')
+end
+
+function M.rename_last_screenshot()
+  rename_latest_screenshot_file('png', 'screenshot')
+end
+
+function M.copy_last_screenshot_path()
+  local latest = get_latest_screenshot_file('png', 'screenshot')
+  if not latest then
+    return
+  end
+
+  vim.fn.setreg('+', latest)
+  vim.notify(' ' .. latest .. ' copied to clipboard 󰸞 ')
+end
+
+function M.comment_on_pr()
+  local branch = get_current_branch()
+
+  vim.ui.input({ prompt = 'PR comment: ' }, function(body)
+    if not body or vim.trim(body) == '' then
+      vim.notify('Cancelled 󰜺 ', vim.log.levels.INFO)
+      return
+    end
+
+    local result = vim.fn.system({ 'gh', 'pr', 'comment', branch, '--body', body })
+    if vim.v.shell_error == 0 then
+      vim.notify('Comment posted 󰸞 ', vim.log.levels.INFO)
+    else
+      vim.notify('Failed to post comment: ' .. result, vim.log.levels.ERROR)
+    end
+  end)
+end
+
 function M.open_my_github()
   vim.fn.system({ 'open', 'https://github.com/phuongthuan' })
 end
@@ -393,6 +473,61 @@ function M.checkout_from_branch(branch)
   end
 end
 
+--- Get the default branch of the `origin` remote (e.g. 'master' or 'development')
+---@return string|nil
+local function get_default_origin_branch()
+  local ref = vim.trim(vim.fn.system({ 'git', 'symbolic-ref', 'refs/remotes/origin/HEAD' }))
+
+  if vim.v.shell_error == 0 and ref ~= '' then
+    return ref:gsub('^refs/remotes/origin/', '')
+  end
+
+  -- Fallback: ask origin directly (works even if the local HEAD ref isn't set)
+  local head_line = vim.fn.systemlist({ 'git', 'remote', 'show', 'origin' })
+  for _, line in ipairs(head_line) do
+    local branch = line:match('HEAD branch:%s*(%S+)')
+    if branch then
+      return branch
+    end
+  end
+
+  return nil
+end
+
+--- Create and checkout a new branch based on the origin's default branch
+--- Fetches the latest default branch from origin first, then branches off it
+function M.create_branch_from_default()
+  local default_branch = get_default_origin_branch()
+
+  if not default_branch then
+    vim.notify('Failed to determine default origin branch', vim.log.levels.ERROR)
+    return
+  end
+
+  vim.ui.input({ prompt = string.format('New branch name (from origin/%s): ', default_branch) }, function(name)
+    if not name or vim.trim(name) == '' then
+      vim.notify('Cancelled 󰜺 ', vim.log.levels.INFO)
+      return
+    end
+
+    name = vim.trim(name)
+
+    vim.notify(string.format('Fetching origin/%s...', default_branch), vim.log.levels.INFO)
+    vim.fn.system({ 'git', 'fetch', 'origin', default_branch })
+    if vim.v.shell_error ~= 0 then
+      vim.notify('Failed to fetch origin/' .. default_branch, vim.log.levels.ERROR)
+      return
+    end
+
+    local result = vim.fn.system({ 'git', 'checkout', '-b', name, 'origin/' .. default_branch })
+    if vim.v.shell_error == 0 then
+      vim.notify(string.format('Created branch "%s" from origin/%s', name, default_branch), vim.log.levels.INFO)
+    else
+      vim.notify('Failed to create branch: ' .. result, vim.log.levels.ERROR)
+    end
+  end)
+end
+
 -- Check if the current working directory is `repo_name`, one of its git
 -- worktrees (~/p/eh/worktree/<repo_name>/*), or one of its treehouse
 -- worktrees (~/.treehouse/<repo_name>-<hash>/<id>/<repo_name>)
@@ -431,6 +566,32 @@ end
 --   - Any treehouse worktree: ~/.treehouse/frontend-core-<hash>/<id>/frontend-core
 function M.is_frontend_core_repo()
   return _is_repo('frontend-core')
+end
+
+--- Delete all listed buffers except the current one
+--- Skips unsaved modified buffers instead of forcing their deletion
+function M.delete_other_buffers()
+  local current = vim.api.nvim_get_current_buf()
+  local deleted = 0
+  local skipped = 0
+
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    local opts = vim.bo[buf]
+    if buf ~= current and opts.buflisted then
+      if opts.modified then
+        skipped = skipped + 1
+      else
+        vim.api.nvim_buf_delete(buf, {})
+        deleted = deleted + 1
+      end
+    end
+  end
+
+  local msg = string.format('Deleted %d buffer(s)', deleted)
+  if skipped > 0 then
+    msg = msg .. string.format(', skipped %d with unsaved changes', skipped)
+  end
+  vim.notify(msg, vim.log.levels.INFO)
 end
 
 function M.ToggleLineNumbers()

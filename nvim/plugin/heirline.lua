@@ -137,6 +137,35 @@ local function winbar()
         return path
       end,
       hl = { fg = colors.gray },
+      on_click = {
+        callback = function()
+          local path
+          local bufname = vim.api.nvim_buf_get_name(0)
+
+          if package.loaded.oil then
+            path = require('oil').get_current_dir()
+          end
+
+          if not path or path == '' then
+            if bufname ~= '' then
+              path = vim.fn.fnamemodify(bufname, ':h')
+            end
+          end
+
+          if not path or path == '' or path == '.' then
+            return
+          end
+
+          -- Ensure trailing slash
+          if path:sub(-1) ~= '/' then
+            path = path .. '/'
+          end
+
+          vim.fn.setreg('+', path)
+          vim.notify('📋 Copied: ' .. path, vim.log.levels.INFO)
+        end,
+        name = 'wb_directory_click',
+      },
     },
     {
       condition = function()

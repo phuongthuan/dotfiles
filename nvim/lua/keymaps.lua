@@ -143,6 +143,7 @@ nmap('<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
 
 -- Delete current buffer
 nmap('<leader>z', ':bdelete<cr>')
+nmap('<leader>Z', f.delete_other_buffers, { desc = 'Delete All Buffers Except Current' })
 
 nmap('<leader>od', ':e ~/p/draft.md<cr>', { desc = 'Open Draft File' })
 

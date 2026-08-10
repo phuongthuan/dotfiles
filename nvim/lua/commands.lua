@@ -19,6 +19,7 @@ command('GHRunE2EAndroid', f.trigger_run_e2e_test('android'), { desc = 'Run eh-m
 
 command('GHOpen', f.open_my_github, { desc = 'Open GitHub' })
 command('GHOpenPR', f.open_github_pr, { desc = 'Open GitHub PR' })
+command('GHCommentPR', f.comment_on_pr, { desc = 'Comment on current GitHub PR' })
 
 command('GHOpenPRList', function(opts)
   -- Only parse args if provided
@@ -43,3 +44,9 @@ end, { desc = 'Open Claude AI usage dashboard' })
 command('VPN', function()
   vim.ui.open('https://vpn.staging.ehrocks.com')
 end, { desc = 'Open Staging VPN' })
+
+command('GBranch', f.create_branch_from_default, { desc = 'Create a new branch from origin default branch' })
+
+command('RenameLastVideo', f.rename_last_video, { desc = 'Rename the latest recording video' })
+command('RenameLastScreenshot', f.rename_last_screenshot, { desc = 'Rename the latest screenshot' })
+command('CopyLastScreenshotPath', f.copy_last_screenshot_path, { desc = 'Copy the latest screenshot path to clipboard' })
