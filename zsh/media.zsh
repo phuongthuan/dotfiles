@@ -7,6 +7,9 @@ alias mds="mpd --no-daemon --verbose ~/.config/mpd/mpd.conf; echo ' Server was s
 # kill mpd server
 alias mdk="mpd --kill ~/.config/mpd/mpd.conf; echo ' Stopped mpd server ✅';"
 
+# restart mpd on Mac Mini over SSH (run from MacBook Pro)
+alias mdr="ssh thuan@$MPD_HOST 'mpd --kill ~/.config/mpd/mpd.conf; sleep 1; mpd ~/.config/mpd/mpd.conf' && echo ' MPD restarted ✅' || echo ' MPD restart failed ❌'"
+
 # mpc
 # alias mca='mpc add'
 alias mps='mpc status'
