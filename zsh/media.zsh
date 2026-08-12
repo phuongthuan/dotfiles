@@ -1,6 +1,3 @@
-alias md='mpd'
-alias mc='mpc'
-
 export MPD_HOST=192.168.50.170
 export MPD_PORT=6600
 
@@ -12,11 +9,10 @@ alias mdk="mpd --kill ~/.config/mpd/mpd.conf; echo ' Stopped mpd server ✅';"
 
 # mpc
 # alias mca='mpc add'
-alias mcs='mpc status'
-alias mcc='mpc clear'
-alias mcn='mpc next'
-alias mcp='mpc playlist'
-alias mct='mpc toggle'
+alias mps='mpc status'
+alias mpn='mpc next'
+alias mpl='mpc playlist'
+alias mpt='mpc toggle'
 # alias mps='mpc stop && mpc clear'
 
 # Extract audio(.mp3) from a Youtube video
@@ -94,49 +90,74 @@ mca() {
   mpc add "$1"
 }
 
-# Play a song from current playlist or database: playsong <song_name>
+# Play all songs in a folder: plf [folder_name]
+# Default folder is "us-uk" if no argument is provided
+plf() {
+  local folder="${1:-us-uk}"
+
+  # Verify folder exists in MPD database
+  local count
+  count="$(mpc search filename "$folder" 2>/dev/null | wc -l | tr -d ' ')"
+
+  if [ "$count" -eq 0 ]; then
+    echo -e "\033[31mNo songs found in '$folder' 󰝛  \033[0m"
+    return 1
+  fi
+
+  # Add entire folder in one command (fast, no per-song noise)
+  mpc -q clear
+  mpc -q add "$folder/"
+
+  mpc play
+  echo -e "\n\033[32mPlaying $count songs from '$folder' ... 󰽰 󰎈 󰽴 \033[0m\n"
+}
+
+# Play a song from current playlist or database: pls <song_name>
+# Search is case-insensitive and matches against file path and title tags
 pls() {
   if [ -z "$1" ]; then
     echo -e "\033[31mPlease provide a song name ❗\033[0m\n"
     return 1
   fi
 
-  # Search a index of song in the current playlist
-  song_index="$(mpc playlist | rg -n "$1" | cut -d: -f1 | head -n1)"
+  # Search in current playlist by file path then by title tag
+  # Use -F (fixed string) to avoid regex issues with parentheses in filenames
+  # Use %position% to get the playlist index directly (avoids line-number mismatch)
+  song_index="$(mpc playlist -f '%position% %file%' | rg -iF "$1" | awk '{print $1}' | head -n1)"
+  if [ -z "$song_index" ]; then
+    song_index="$(mpc playlist -f '%position% %title%' | rg -iF "$1" | awk '{print $1}' | head -n1)"
+  fi
 
-  # Check if found a song in current playlist, play it
+  # Found in current playlist - play it
   if [ "$song_index" ]; then
     echo -e "\n\033[32mPlaying song ... 󰽰 󰎈 󰽴 \033[0m\n"
-    mpc play $song_index
+    mpc play "$song_index"
     return 0
+  fi
 
-  # otherwise search in database and add it into current playlist
-  else
-    echo -e "\n\033[32m'$1' not found in current playlist, searching in database ... 󰲸 \033[0m"
-    # Search song name in database by title first, fallback to filename
-    song_name="$(mpc search title "$1" | head -n1)"
-    if [ -z "$song_name" ]; then
-      song_name="$(mpc search filename "$1" | head -n1)"
-    fi
+  # Not found - search in database and add to playlist
+  echo -e "\n\033[32m'$1' not found in current playlist, searching in database ... 󰲸 \033[0m"
 
-    if [ -z "$song_name" ]; then
-      echo -e "\n\033[31m'$1' not found in the database 󰝛  \033[0m"
-      return 1
-    fi
+  song_file="$(mpc search title "$1" | head -n1)"
+  if [ -z "$song_file" ]; then
+    song_file="$(mpc search filename "$1" | head -n1)"
+  fi
 
-    # Add song into current playlist
-    mpc add $song_name
+  if [ -z "$song_file" ]; then
+    echo -e "\n\033[31m'$1' not found in the database 󰝛  \033[0m"
+    return 1
+  fi
 
-    song_index2="$(mpc playlist | rg -n "$song_name" | cut -d: -f1 | head -n1)"
+  mpc add "$song_file"
 
-    if [ "$song_index2" ]; then
-      echo -e "\033[32mFound a song, playing ... 󰽰 󰎈 󰽴 \033[0m\n"
-      # Stop the current song
-      mpc stop
-      mpc play $song_index2
-      return 0
-    fi
+  # Find position by file path using -F (safe with parentheses and special chars)
+  song_index2="$(mpc playlist -f '%position% %file%' | rg -F "$song_file" | awk '{print $1}' | head -n1)"
 
+  if [ "$song_index2" ]; then
+    echo -e "\033[32mFound a song, playing ... 󰽰 󰎈 󰽴 \033[0m\n"
+    mpc stop
+    mpc play "$song_index2"
+    return 0
   fi
 }
 
