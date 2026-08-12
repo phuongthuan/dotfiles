@@ -174,27 +174,51 @@ end
 -- Check if current working directory is the eh-mobile-pro repository
 -- Returns true for:
 --   - Main repo: ~/p/eh/eh-mobile-pro
---   - Any worktree: ~/p/eh/worktree/eh-mobile-pro/*
+--   - Any git worktree: ~/p/eh/worktree/eh-mobile-pro/*
+--   - Any treehouse worktree: ~/.treehouse/eh-mobile-pro-<hash>/<id>/eh-mobile-pro
 local _is_mobile_repo = function()
   local current_dir = vim.fn.getcwd()
   local eh_mobile_pro_path = env.COMPANY_REPO_DIR .. '/eh-mobile-pro'
   local worktree_base = env.COMPANY_REPO_DIR .. '/worktree/eh-mobile-pro'
+  local treehouse_base = os.getenv('HOME') .. '/.treehouse/'
 
-  -- Check main repo or any path under worktree/eh-mobile-pro/
-  return current_dir == eh_mobile_pro_path or current_dir:find(worktree_base, 1, true) == 1
+  -- Check main repo or any git worktree
+  if current_dir == eh_mobile_pro_path or current_dir:find(worktree_base, 1, true) == 1 then
+    return true
+  end
+
+  -- Check treehouse worktree: ~/.treehouse/eh-mobile-pro-<hash>/<id>/eh-mobile-pro
+  if current_dir:find(treehouse_base, 1, true) == 1 then
+    local relative = current_dir:sub(#treehouse_base + 1)
+    return relative:match('^eh%%-mobile%%-pro%-[^/]+/[^/]+/eh%%-mobile%%-pro$') ~= nil
+  end
+
+  return false
 end
 
 -- Check if current working directory is the frontend-core repository
 -- Returns true for:
 --   - Main repo: ~/p/eh/frontend-core
---   - Any worktree: ~/p/eh/worktree/frontend-core/*
+--   - Any git worktree: ~/p/eh/worktree/frontend-core/*
+--   - Any treehouse worktree: ~/.treehouse/frontend-core-<hash>/<id>/frontend-core
 local _is_frontend_core_repo = function()
   local current_dir = vim.fn.getcwd()
   local frontend_core_path = os.getenv('EH_REPOSITORY_DIR') .. '/frontend-core'
   local worktree_base = os.getenv('EH_REPOSITORY_DIR') .. '/worktree/frontend-core'
+  local treehouse_base = os.getenv('HOME') .. '/.treehouse/'
 
-  -- Check main repo or any path under worktree/frontend-core/
-  return current_dir == frontend_core_path or current_dir:find(worktree_base, 1, true) == 1
+  -- Check main repo or any git worktree
+  if current_dir == frontend_core_path or current_dir:find(worktree_base, 1, true) == 1 then
+    return true
+  end
+
+  -- Check treehouse worktree: ~/.treehouse/frontend-core-<hash>/<id>/frontend-core
+  if current_dir:find(treehouse_base, 1, true) == 1 then
+    local relative = current_dir:sub(#treehouse_base + 1)
+    return relative:match('^frontend%-core%-[^/]+/[^/]+/frontend%-core$') ~= nil
+  end
+
+  return false
 end
 
 local _mobile_repo_globs = { '!ContractPdfPreview', '!*.cjs', '!coverage/' }
