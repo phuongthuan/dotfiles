@@ -103,3 +103,6 @@ alias start_emulator='~/scripts/start-android-emulator.sh'
 
 # Kill port
 alias kill_port='~/scripts/kill-port.sh'
+
+# Claude Code
+alias ca='claude --enable-auto-mode'
