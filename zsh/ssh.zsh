@@ -1,6 +1,10 @@
 # ~/.config/zsh/ssh.zsh
 # SSH utilities for controlling Mac Mini and remote operations
 
+export MAC_MINI_HOST=192.168.50.170        # Local network
+export MAC_MINI_TAILSCALE_HOST=100.93.25.1 # Tailscale (remote)
+export MPD_PORT=6600
+
 # =============================================================================
 # File transfer
 # =============================================================================
@@ -59,7 +63,7 @@ send_mac_mini() {
 
   local folder="$1"
   local source="$2"
-  local dest="mac-mini:~/$folder"
+  local dest="$MAC_MINI_HOST:~/$folder"
 
   # If source is relative path, try to find it in common locations
   if [[ ! -e "$source" ]]; then
@@ -76,6 +80,13 @@ send_mac_mini() {
   # Use existing send function
   send "$source" "$dest"
 }
+
+# =============================================================================
+# MPD server control
+# =============================================================================
+
+# Restart MPD on Mac Mini over SSH (run from MacBook Pro)
+alias mdr="ssh $MAC_MINI_HOST 'mpd --kill ~/.config/mpd/mpd.conf; sleep 1; mpd ~/.config/mpd/mpd.conf' && echo ' MPD restarted ✅' || echo ' MPD restart failed ❌'"
 
 # =============================================================================
 # Add more SSH functions here later
