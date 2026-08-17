@@ -1,4 +1,5 @@
-export MPD_HOST=192.168.50.170
+# export MPD_HOST=192.168.50.170 # Wifi IP
+export MPD_HOST=100.93.25.1 # tailscale
 export MPD_PORT=6600
 
 # start mpd server
