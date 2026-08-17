@@ -194,6 +194,10 @@ function M.open_github_workflow(workflow_file)
   vim.fn.system({ 'open', url })
 end
 
+--- Trigger Mobile build and run E2E test workflow
+--- Workflow refs:
+---   - iOS: .github/workflows/build_and_run_ios_e2e.yml
+---   - Android: .github/workflows/build_and_run_android_e2e.yml
 ---@param platform 'ios'|'android'
 ---@return function
 function M.trigger_build_and_run_e2e_test(platform)
@@ -251,6 +255,11 @@ function M.trigger_build_and_run_e2e_test(platform)
   end
 end
 
+--- Trigger run Mobile E2E test workflow with Maestro
+--- Supports suite input to run specific test suites
+--- Workflow refs:
+---   - iOS: .github/workflows/run_maestro_ios_hr_workzone.yml
+---   - Android: .github/workflows/run_maestro_android_hr_workzone.yml
 ---@param platform 'ios'|'android'
 ---@return function
 function M.trigger_run_e2e_test(platform)
@@ -309,12 +318,29 @@ function M.trigger_run_e2e_test(platform)
       'enable_automatic_rerun=' .. enable_automatic_rerun,
     }
 
-    local result = vim.fn.system(cmd)
-    if vim.v.shell_error == 0 then
-      M.open_github_workflow(workflow_file)
-    else
-      vim.notify('Failed to trigger workflow: ' .. result, vim.log.levels.ERROR)
-    end
+    -- Prompt for suites (optional)
+    vim.ui.input({
+      prompt = 'Suite keys (comma-separated, leave empty for all): ',
+      default = '',
+    }, function(suites)
+      if suites == nil then
+        vim.notify('Cancelled 󰜺 ', vim.log.levels.INFO)
+        return
+      end
+
+      -- Add suites field if provided
+      if vim.trim(suites) ~= '' then
+        table.insert(cmd, '--field')
+        table.insert(cmd, 'suites=' .. suites)
+      end
+
+      local result = vim.fn.system(cmd)
+      if vim.v.shell_error == 0 then
+        M.open_github_workflow(workflow_file)
+      else
+        vim.notify('Failed to trigger workflow: ' .. result, vim.log.levels.ERROR)
+      end
+    end)
   end
 end
 

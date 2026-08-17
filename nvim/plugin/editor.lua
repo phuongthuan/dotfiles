@@ -72,6 +72,13 @@ nmap('<leader>oo', '<cmd>OverseerToggle!<cr>', { desc = 'Overseer: Open' })
 nmap('<leader>or', '<cmd>OverseerRun<cr>', { desc = 'Overseer: Run' })
 nmap('<leader>ot', '<cmd>OverseerTaskAction<cr>', { desc = 'Overseer: Task Action' })
 
+nmap('<leader>ut', function()
+  require('overseer').run_task({
+    name = '(Overseer) Mobile: Run Test',
+    autostart = true,
+  })
+end, { desc = 'Run Mobile Test (Overseer)' })
+
 -- oil.nvim
 require('oil').setup({
   default_file_explorer = true,

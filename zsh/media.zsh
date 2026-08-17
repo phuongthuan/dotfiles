@@ -11,13 +11,20 @@ alias mdk="mpd --kill ~/.config/mpd/mpd.conf; echo ' Stopped mpd server ✅';"
 # restart mpd on Mac Mini over SSH (run from MacBook Pro)
 alias mdr="ssh thuan@$MPD_HOST 'mpd --kill ~/.config/mpd/mpd.conf; sleep 1; mpd ~/.config/mpd/mpd.conf' && echo ' MPD restarted ✅' || echo ' MPD restart failed ❌'"
 
-# mpc
+# mpc - local control (default)
 # alias mca='mpc add'
 alias mps='mpc status'
 alias mpn='mpc next'
 alias mpl='mpc playlist'
 alias mpt='mpc toggle'
 # alias mps='mpc stop && mpc clear'
+
+# mpc - remote control via SSH to Mac Mini (use in Ghostty)
+alias mps_remote='ssh mac-mini "mpc status"'
+alias mpn_remote='ssh mac-mini "mpc next"'
+alias mpt_remote='ssh mac-mini "mpc toggle"'
+alias mpl_remote='ssh mac-mini "mpc playlist"'
+alias mpcv_remote='ssh mac-mini "mpc volume"'
 
 # Extract audio(.mp3) from a Youtube video
 # Run `brew install yt-dlp` first
@@ -135,7 +142,8 @@ pls() {
   # Found in current playlist - play it
   if [ "$song_index" ]; then
     echo -e "\n\033[32mPlaying song ... 󰽰 󰎈 󰽴 \033[0m\n"
-    mpc play "$song_index"
+    mpc -q play "$song_index"
+    mpc status
     return 0
   fi
 
@@ -159,8 +167,9 @@ pls() {
 
   if [ "$song_index2" ]; then
     echo -e "\033[32mFound a song, playing ... 󰽰 󰎈 󰽴 \033[0m\n"
-    mpc stop
-    mpc play "$song_index2"
+    mpc -q stop
+    mpc -q play "$song_index2"
+    mpc status
     return 0
   fi
 }

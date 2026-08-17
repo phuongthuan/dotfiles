@@ -670,6 +670,26 @@ local function statusline()
     }
   end
 
+  local OverseerTaskName = {
+    condition = function(self)
+      return self.running_task ~= nil
+    end,
+    provider = function(self)
+      local name = self.running_task.name or 'Task'
+      -- Truncate long names to 30 chars
+      if #name > 30 then
+        name = name:sub(1, 27) .. '…'
+      end
+      return string.format('󰑮 %s', name)
+    end,
+    hl = function()
+      return {
+        fg = utils.get_highlight('OverseerRUNNING').fg,
+        bold = true,
+      }
+    end,
+  }
+
   local Overseer = {
     condition = function()
       return package.loaded.overseer
@@ -678,6 +698,17 @@ local function statusline()
       local tasks = require('overseer.task_list').list_tasks({ unique = true, include_ephemeral = true })
       local tasks_by_status = require('overseer.util').tbl_group_by(tasks, 'status')
       self.tasks = tasks_by_status
+
+      -- Get the most recently started running task
+      if tasks_by_status['RUNNING'] and #tasks_by_status['RUNNING'] > 0 then
+        local running_tasks = tasks_by_status['RUNNING']
+        table.sort(running_tasks, function(a, b)
+          return (a.time_start or 0) > (b.time_start or 0)
+        end)
+        self.running_task = running_tasks[1]
+      else
+        self.running_task = nil
+      end
     end,
     static = {
       symbols = {
@@ -688,8 +719,10 @@ local function statusline()
       },
     },
 
+    OverseerTaskName,
+    Spacer,
     rpad(OverseerTasksForStatus('CANCELED')),
-    rpad(OverseerTasksForStatus('RUNNING')),
+    -- rpad(OverseerTasksForStatus('RUNNING')),
     rpad(OverseerTasksForStatus('SUCCESS')),
     rpad(OverseerTasksForStatus('FAILURE')),
   }

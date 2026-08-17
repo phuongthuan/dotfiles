@@ -55,3 +55,5 @@
 	insteadOf = https://github.com/Thinkei
 [commit]
 	gpgsign = false
+[push]
+	autoSetupRemote = true
