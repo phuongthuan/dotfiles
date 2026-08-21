@@ -49,4 +49,13 @@ command('GBranch', f.create_branch_from_default, { desc = 'Create a new branch f
 
 command('RenameLastVideo', f.rename_last_video, { desc = 'Rename the latest recording video' })
 command('RenameLastScreenshot', f.rename_last_screenshot, { desc = 'Rename the latest screenshot' })
-command('CopyLastScreenshotPath', f.copy_last_screenshot_path, { desc = 'Copy the latest screenshot path to clipboard' })
+command(
+  'CopyLastScreenshotPath',
+  f.copy_last_screenshot_path,
+  { desc = 'Copy the latest screenshot path to clipboard' }
+)
+
+command('StartEmulator', function()
+  vim.fn.system('start_emulator &')
+  vim.notify('Starting Android Emulator...', vim.log.levels.INFO)
+end, { desc = 'Start Android Emulator' })
