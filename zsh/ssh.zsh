@@ -86,7 +86,7 @@ send_mac_mini() {
 # =============================================================================
 
 # Restart MPD on Mac Mini over SSH (run from MacBook Pro)
-alias mdr="ssh $MAC_MINI_HOST 'mpd --kill ~/.config/mpd/mpd.conf; sleep 1; mpd ~/.config/mpd/mpd.conf' && echo ' MPD restarted ✅' || echo ' MPD restart failed ❌'"
+alias mdr="ssh mac-mini 'mpd --kill ~/.config/mpd/mpd.conf; sleep 1; mpd ~/.config/mpd/mpd.conf' && echo ' MPD restarted ✅' || echo ' MPD restart failed ❌'"
 
 # =============================================================================
 # Add more SSH functions here later
