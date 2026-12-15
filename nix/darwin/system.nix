@@ -4,6 +4,13 @@
   home,
   ...
 }:
+let
+  # Oh My Zsh loads custom plugins from $ZSH_CUSTOM/plugins.
+  zshCustom = pkgs.runCommand "oh-my-zsh-custom" { } ''
+    mkdir -p $out/plugins
+    ln -s ${pkgs.zsh-autosuggestions}/share/zsh/plugins/zsh-autosuggestions $out/plugins/zsh-autosuggestions
+  '';
+in
 {
   # Determinate Nix manages the Nix daemon, so nix-darwin must not touch it.
   nix.enable = false;
@@ -19,6 +26,13 @@
   users.users.${username}.home = home;
 
   programs.zsh.enable = true;
+
+  # Oh My Zsh comes from nixpkgs. nix-darwin exports these in /etc/zshenv, before ~/.zshenv.
+  environment.variables = {
+    ZSH = "${pkgs.oh-my-zsh}/share/oh-my-zsh";
+    ZSH_CUSTOM = "${zshCustom}";
+    ZSH_CACHE_DIR = "$HOME/.cache/oh-my-zsh";
+  };
 
   # GUI apps from nixpkgs. nix-darwin links them into /Applications/Nix Apps.
   environment.systemPackages = with pkgs; [

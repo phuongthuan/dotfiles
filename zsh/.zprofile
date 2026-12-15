@@ -1,4 +1,5 @@
-export ZSH="$HOME/.oh-my-zsh"
+# Nix sets ZSH to its own Oh My Zsh (darwin/system.nix). Other machines use the cloned copy.
+export ZSH="${ZSH:-$HOME/.oh-my-zsh}"
 
 export EDITOR="nvim"
 export REACT_EDITOR="nvim"
@@ -21,7 +22,9 @@ export PATH="$HOME/.local/share/mise/installs/ruby/3.1.4/bin:$PATH"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-eval "$(/opt/homebrew/bin/brew shellenv)"
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
 
 # herocli
 export PATH=$PATH:$HOME/.local/bin

@@ -42,6 +42,8 @@
             home-manager = {
               useGlobalPkgs = true;
               useUserPackages = true;
+              # If a file Home Manager manages already exists, rename it to <name>.backup instead of failing.
+              backupFileExtension = "backup";
               extraSpecialArgs = mkSpecialArgs darwinHome;
               users.${username}.imports = [
                 ./common/home.nix

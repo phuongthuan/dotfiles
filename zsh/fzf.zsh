@@ -9,7 +9,9 @@ export FZF_CTRL_T_OPTS="--preview 'bat --color=always -n --line-range :500 {}'"
 export FZF_ALT_C_OPTS="--preview 'eza --icons=always --tree --color=always {} | head -200'"
 
 # Load FZF keybindings
-source "$(brew --prefix)/opt/fzf/shell/key-bindings.zsh"
+if command -v brew >/dev/null 2>&1; then
+  source "$(brew --prefix)/opt/fzf/shell/key-bindings.zsh"
+fi
 
 # Rebind fuzzy cd to Ctrl-F, fzf-cd-widget is the function behind ALT-C
 bindkey '^F' fzf-cd-widget

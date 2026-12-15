@@ -10,7 +10,7 @@ Validate it on a machine before relying on it.
 
 - `flake.nix`: inputs and the `mbp` macOS host.
 - `common/home.nix`: packages and symlinks for the user environment.
-- `darwin/system.nix`: nix-darwin system settings, GUI apps, fonts, and the AeroSpace and Karabiner services.
+- `darwin/system.nix`: nix-darwin system settings, GUI apps, fonts, Oh My Zsh with its plugin, and the AeroSpace and Karabiner services.
 - `darwin/home.nix`: user files that only exist on macOS (AeroSpace, Karabiner, MPD).
 
 The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
@@ -20,7 +20,15 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 1. Install Xcode Command Line Tools: `xcode-select --install`.
 2. Install Determinate Nix (see https://docs.determinate.systems/).
    `darwin/system.nix` sets `nix.enable = false`, so nix-darwin leaves the Nix daemon to Determinate.
-3. Restore `~/.ssh` from backup, or create a new key and add it to GitHub.
+3. Create a new SSH key and add its public key to GitHub under Settings > SSH and GPG keys.
+   Do not copy the private key from another Mac.
+
+   ```bash
+   ssh-keygen -t ed25519
+   pbcopy < ~/.ssh/id_ed25519.pub
+   ssh -T git@github.com
+   ```
+
 4. Clone the repos:
 
    ```bash
@@ -29,12 +37,22 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
    git clone git@github.com:phuongthuan/agents.git ~/p/agents
    ```
 
-5. Restore the local-only files `zsh/eh.zsh` and `zsh/secret.zsh` from backup.
+5. Restore the local-only files `zsh/eh.zsh` and `zsh/secret.zsh` from the encrypted backup, after the clone in step 4.
+   Enter the backup passphrase when `openssl` asks for it:
+
+   ```bash
+   openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in backup.enc | tar -C ~/p/dotfiles -xzf -
+   ```
+
+   Replace `backup.enc` with the path to the backup file.
+
 6. Build and activate:
 
    ```bash
    sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/p/dotfiles/nix#mbp
    ```
+
+   Home Manager renames any existing file it would replace to `<name>.backup`, so check for `*.backup` files after the first switch.
 
 7. After the first switch, use `darwin-rebuild` directly:
 
@@ -46,8 +64,7 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 
 ## Manual steps not covered by Nix yet
 
-- Oh My Zsh and the `zsh-autosuggestions` plugin in `~/.oh-my-zsh/custom/plugins`.
-- Rust toolchain via rustup, so that `~/.cargo/env` exists (`zshenv` sources it).
+- Rust toolchain via rustup, so that `~/.cargo/env` exists. `zshenv` skips it when missing, but cargo tools need it.
 - `mise install` inside `~/p/dotfiles` to install Node, Lua and Ruby from `.tool-versions`.
 - Neovim through `nvimv`.
 - macOS only: grant Accessibility and Input Monitoring to AeroSpace and Karabiner-Elements.
