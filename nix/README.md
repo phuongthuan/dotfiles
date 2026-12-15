@@ -10,7 +10,7 @@ Validate it on a machine before relying on it.
 
 - `flake.nix`: inputs and the `mbp` macOS host.
 - `common/home.nix`: packages and symlinks for the user environment.
-- `darwin/system.nix`: nix-darwin system settings and the Homebrew list.
+- `darwin/system.nix`: nix-darwin system settings, GUI apps, fonts, and the AeroSpace and Karabiner services.
 - `darwin/home.nix`: user files that only exist on macOS (AeroSpace, Karabiner, MPD).
 
 The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
@@ -52,10 +52,23 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 - Neovim through `nvimv`.
 - macOS only: grant Accessibility and Input Monitoring to AeroSpace and Karabiner-Elements.
 
+### Apps installed by hand
+
+Ghostty is not available in nixpkgs for macOS, so install it from the vendor download.
+
+Versions and checksums come from Homebrew's cask metadata on 2026-12-15.
+Check the downloaded file with `shasum -a 256 <file>`.
+
+| App | Version | Download | sha256 |
+|---|---|---|---|
+| Ghostty | 1.4.0 | https://release.files.ghostty.org/1.4.0/Ghostty.dmg | 3a02075dbd24318d778426af41dee5507d53ecc4578ede96912ec9ce6d18d3e8 |
+
+When a version changes, update this table and the checksum together.
+
 ## Day to day
 
 - Edit configs in `~/p/dotfiles`. Out-of-store symlinks mean changes take effect without a rebuild.
-- Change packages, casks or brews in `darwin/system.nix`, shared user files in `common/home.nix`, and macOS-only files in `darwin/home.nix`. Then run `darwin-rebuild switch`.
+- Change CLI packages and shared user files in `common/home.nix`, GUI apps and fonts in `darwin/system.nix`, and macOS-only files in `darwin/home.nix`. Then run `darwin-rebuild switch`.
 - Nix only sees git-tracked files, so run `git add` on new files before building.
 
 ## Adding Linux later
@@ -69,5 +82,4 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 
 - [nix-darwin manual](https://nix-darwin.github.io/nix-darwin/manual/)
 - [Home Manager manual](https://nix-community.github.io/home-manager/)
-- [nix-homebrew](https://github.com/zhaofengli/nix-homebrew)
 - [Determinate Nix documentation](https://docs.determinate.systems/)
