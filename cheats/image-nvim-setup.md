@@ -3,7 +3,6 @@
 ## Requirements
 
 - Ghostty terminal (supports Kitty graphics protocol)
-- tmux with `allow-passthrough on` (already in `tmux/tmux.conf`)
 - ImageMagick
 
 ```bash

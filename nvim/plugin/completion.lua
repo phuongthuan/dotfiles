@@ -62,7 +62,7 @@ require('blink.cmp').setup({
         opts = { insert = true },
         should_show_items = function()
           -- Enable nerdfont completion for a set of file-types
-          return vim.tbl_contains({ 'lua', 'zsh', 'toml', 'tmux' }, vim.o.filetype)
+          return vim.tbl_contains({ 'lua', 'zsh', 'toml' }, vim.o.filetype)
         end,
       },
       -- dictionary = {

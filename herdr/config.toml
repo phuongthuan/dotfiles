@@ -10,7 +10,7 @@ name = "gruvbox"
 accent = "#d3869b"
 
 [terminal]
-# Use login shell on macOS (like tmux does)
+# Use login shell on macOS
 shell_mode = "auto"
 
 new_cwd = "follow"
@@ -46,7 +46,7 @@ previous_workspace = "prefix+p"
 remove_worktree = "prefix+shift+w"
 new_worktree = "prefix+shift+t"
 
-# Custom command: clear terminal (matches tmux: bind C-l send-keys 'C-l')
+# Custom command: clear terminal
 [[keys.command]]
 key = "ctrl+alt+l"
 type = "pane"

@@ -19,7 +19,6 @@ VictorMono Nerd Font | **Theme:** Gruvbox Dark (consistent across all tools)
 | --------------- | ----------------------------------------------------------- |
 | Editor          | Neovim (Lua, `vim.pack` — Neovim's built-in plugin manager) |
 | Terminal        | Ghostty (primary), Alacritty, Kitty, WezTerm                |
-| Multiplexer     | Tmux + TPM plugins + tmuxinator sessions                    |
 | Shell           | Zsh + oh-my-zsh + Starship prompt                           |
 | Window Manager  | AeroSpace (i3-like tiling for macOS)                        |
 | Version Manager | mise — Node.js 20.19.4, Ruby 3.1.4, Lua 5.1                 |
@@ -35,9 +34,6 @@ stylua --check nvim/lua/**/*.lua
 
 # Install all Homebrew packages
 brew bundle
-
-# Reload tmux config
-tmux source-file ~/.dotfiles/tmux/tmux.conf
 
 # Source zsh config
 source ~/.dotfiles/zsh/zshrc
@@ -96,8 +92,7 @@ nvimv remove stable && nvimv install stable
 
 ## Neovim Architecture
 
-Primary config: `nvim/` (uses `vim.pack`, Neovim's built-in plugin manager).
-`nvim-legacy/` is a backup — don't touch it unless explicitly asked.
+Config: `nvim/` (uses `vim.pack`, Neovim's built-in plugin manager).
 
 **Load order:** `init.lua` → `config` → `packer` → `keymaps` → `autocmds` →
 `commands` → `functions` → `gh-cli`
@@ -194,7 +189,7 @@ falling into three patterns:
   (`recipes.md`, `api.md`, `guides.md`, etc.) cover deep-dive topics — check
   both.
 - **Markdown only, no `doc/` dir** (heirline.nvim, harpoon, image.nvim,
-  nvim-tmux-navigation, nvim-ts-autotag, xls-viewer.nvim): read `README.md`
+  nvim-ts-autotag, xls-viewer.nvim): read `README.md`
   at the plugin root, plus any other `.md` files present (e.g. heirline.nvim's
   `cookbook.md`).
 
@@ -222,7 +217,7 @@ falling into three patterns:
 
 ## Gruvbox Colors
 
-Use these across all configs (tmux, terminal, Starship, etc.):
+Use these across all configs (terminal, Starship, etc.):
 
 ```
 hard-black: #282828   black:      #3c3836   white:   #fbf1c7
@@ -230,10 +225,6 @@ gray:       #a89984   orange:     #fe8019   purple:  #d3869b
 blue:       #458588   light-blue: #83a598   green:   #b8bb26
 aqua:       #8ec07c   red:        #cc241d   yellow:  #fabd2f
 ```
-
-In tmux configs, reference via variables: `#{@aqua}`, `#{@purple}`, etc. Tmux
-prefix key is `` ` `` (backtick); window/pane navigation is integrated with
-Neovim (C-h/j/k/l); `allow-rename` is off.
 
 ## Reference Files
 
