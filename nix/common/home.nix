@@ -41,6 +41,8 @@ in
       mpd
       mpv
       nixfmt
+      # Python with openpyxl, used by the xls-viewer.nvim plugin (python_cmd = 'python3').
+      (python3.withPackages (ps: [ ps.openpyxl ]))
       ripgrep
       starship
       tealdeer
