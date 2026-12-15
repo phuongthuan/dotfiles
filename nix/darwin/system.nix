@@ -37,6 +37,7 @@ in
   # GUI apps from nixpkgs. nix-darwin links them into /Applications/Nix Apps.
   environment.systemPackages = with pkgs; [
     iina
+    karabiner-elements
     slack
     stats
   ];
@@ -46,8 +47,8 @@ in
     nerd-fonts.victor-mono
   ];
 
-  # Both modules install the app. Configuration files come from darwin/home.nix.
+  # The AeroSpace module installs the app. Configuration files come from darwin/home.nix.
   # AeroSpace reads ~/.config/aerospace/aerospace.toml because no settings are set here.
   services.aerospace.enable = true;
-  services.karabiner-elements.enable = true;
+
 }

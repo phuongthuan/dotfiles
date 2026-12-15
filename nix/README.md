@@ -9,7 +9,8 @@ Validate it on a machine before relying on it.
 
 - `flake.nix`: inputs and the `mbp` macOS host.
 - `common/home.nix`: packages and symlinks for the user environment.
-- `darwin/system.nix`: nix-darwin system settings, GUI apps, fonts, Oh My Zsh with its plugin, and the AeroSpace and Karabiner services.
+- `darwin/system.nix`: nix-darwin system settings, GUI apps (including Karabiner-Elements, installed as a package only), fonts, Oh My Zsh with its plugin, and the AeroSpace service.
+  The nix-darwin Karabiner module is not used: with nixpkgs 15.7.0 its activation fails.
 - `darwin/home.nix`: user files that only exist on macOS (AeroSpace, Karabiner, MPD).
 
 The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
