@@ -1,8 +1,8 @@
-# Start MPD server (local on Mac Mini)
-alias mds="mpd --no-daemon --verbose ~/.config/mpd/mpd.conf; echo ' Server was stopped 🔻';"
+# Start MPD server
+alias mds="pkill mpd 2>/dev/null; sleep 1; mpd --no-daemon --verbose ~/.config/mpd/mpd.conf; echo ' MPD Server was started  ';"
 
 # Kill MPD server
-alias mdk="mpd --kill ~/.config/mpd/mpd.conf; echo ' Stopped mpd server ✅';"
+alias mdk="mpd --kill ~/.config/mpd/mpd.conf; echo ' Killed mpd server 🔻 ';"
 
 alias mps='mpc status'
 alias mpn='mpc next'
@@ -155,6 +155,32 @@ pls() {
     mpc status
     return 0
   fi
+}
+
+# Mute / unmute system sound
+# Usage: mute [on|off] — toggles if no argument given
+mute() {
+  case "$1" in
+  on)
+    osascript -e 'set volume output muted true'
+    echo -e "\033[32mSound muted 🔇\033[0m"
+    ;;
+  off)
+    osascript -e 'set volume output muted false'
+    echo -e "\033[32mSound unmuted 🔊\033[0m"
+    ;;
+  *)
+    local is_muted
+    is_muted=$(osascript -e 'output muted of (get volume settings)')
+    if [ "$is_muted" = "true" ]; then
+      osascript -e 'set volume output muted false'
+      echo -e "\033[32mSound unmuted 🔊\033[0m"
+    else
+      osascript -e 'set volume output muted true'
+      echo -e "\033[32mSound muted 🔇\033[0m"
+    fi
+    ;;
+  esac
 }
 
 # Rename last recoding video
