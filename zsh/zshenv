@@ -2,6 +2,11 @@ if [ -f "$HOME/.cargo/env" ]; then
   . "$HOME/.cargo/env"
 fi
 
+# Determinate Nix puts nix on PATH through /etc/zshenv. nix-darwin replaces that file, so load the profile here.
+if [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
+  . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+fi
+
 # Force image.nvim's Kitty backend to use direct (base64) transmission instead
 # of file-path transmission, which herdr does not support inside its panes.
 # See https://github.com/ogulcancelik/herdr/issues/494

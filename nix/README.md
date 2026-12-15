@@ -78,6 +78,13 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
    ```
 
    Use the nix-darwin revision pinned in `flake.lock`, so this switch matches the modules in the repo.
+   The Determinate installer adds a `# Nix` block to `/etc/zshenv` and `/etc/zshrc`. If nix-darwin refuses to replace them,
+   move them aside and run the switch again. `zsh/zshenv` loads the same Nix profile, so `nix` stays on PATH:
+
+   ```bash
+   sudo mv /etc/zshenv /etc/zshenv.before-nix-darwin
+   sudo mv /etc/zshrc /etc/zshrc.before-nix-darwin
+   ```
    Home Manager renames any existing file it would replace to `<name>.backup`, so check for `*.backup` files after the first switch.
 
 8. After the first switch, use `darwin-rebuild` directly:
