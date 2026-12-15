@@ -6,7 +6,7 @@ local nmap = require('utils').nmap
 
 -- Recipes https://github.com/stevearc/conform.nvim/blob/master/doc/recipes.md
 local slow_format_filetypes = {}
-local ignore_filetypes = { 'sql', 'java' }
+local ignore_filetypes = { 'sql', 'java', 'codeowners' }
 
 local formatter = { 'prettierd', stop_after_first = true }
 
@@ -48,6 +48,14 @@ end, {
   desc = 'Re-enable autoformat-on-save',
 })
 
+-- -- Disable formatting for CODEOWNERS files on buffer open
+-- vim.api.nvim_create_autocmd('BufRead', {
+--   pattern = '*CODEOWNERS*',
+--   callback = function(args)
+--     vim.b[args.buf].disable_autoformat = true
+--   end,
+-- })
+
 require('conform').setup({
   -- notify_on_error = false,
   format_on_save = function(bufnr)
@@ -63,11 +71,13 @@ require('conform').setup({
 
     -- Disable autoformat for files in a certain path
     local bufname = vim.api.nvim_buf_get_name(bufnr)
+    local filename = vim.fn.fnamemodify(bufname, ':t')
     if
       bufname:match('/node_modules/')
       or bufname:match('/ios/')
       or bufname:match('/android/')
       or bufname:match('~/.local/share/nvim/')
+      or filename == 'CODEOWNERS'
     then
       return
     end

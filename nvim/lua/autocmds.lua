@@ -88,7 +88,12 @@ autocmd('BufWinEnter', {
 autocmd('BufWritePre', {
   group = augroup('remove_trailing_whitespace'),
   pattern = '*',
-  callback = function()
+  callback = function(args)
+    local filename = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(args.buf), ':t')
+    -- Skip CODEOWNERS files (they need trailing whitespace for alignment)
+    if filename == 'CODEOWNERS' then
+      return
+    end
     vim.cmd([[%s/\s\+$//e]])
   end,
 })

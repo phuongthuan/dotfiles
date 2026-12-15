@@ -3,9 +3,7 @@ local M = {}
 local functions = require('functions')
 
 M.timer = nil
-M.enabled = false
 M.repo = 'Thinkei/eh-mobile-pro'
-M.current_pr = nil
 M.pr_template_path = vim.fn.expand('~/p/eh/MY_EH_MOBILE_PRO_PULL_REQUEST_TEMPLATE.md')
 
 local function get_last_commit_message()
@@ -168,9 +166,6 @@ function M.stop()
     M.timer:close()
     M.timer = nil
   end
-
-  M.enabled = false
-  M.current_pr = nil
 end
 
 function M.setup()
@@ -295,5 +290,8 @@ function M.setup()
     desc = 'Stop GH auto-approval monitoring on exit',
   })
 end
+
+-- Auto-setup on load
+M.setup()
 
 return M
