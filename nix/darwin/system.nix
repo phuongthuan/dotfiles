@@ -53,4 +53,10 @@ in
     enable = true;
     settings = builtins.fromTOML (builtins.readFile ../../aerospace/aerospace.toml);
   };
+
+  # Keyboard repeat from cheats/osx.cheat. Takes effect after logout.
+  system.defaults.NSGlobalDomain = {
+    KeyRepeat = 2;
+    InitialKeyRepeat = 15;
+  };
 }
