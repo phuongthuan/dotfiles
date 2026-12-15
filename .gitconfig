@@ -12,10 +12,8 @@
 	; which is useful for pushing large files to a remote repository
 	postBuffer = 524288000
 
-	; Disables SSL verification for HTTP requests.
-	; Setting this to false can be helpful in certain environments where SSL certificates aren't set up properly,
-	; but it can also expose to security risks.
-	sslVerify = false
+	; Keeps SSL verification on for HTTP requests. This is EH policy, so do not set it to false.
+	sslVerify = true
 
 [credential]
 	; This specifies the credential helper used by Git to store credentials.
