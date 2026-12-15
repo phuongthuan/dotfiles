@@ -60,35 +60,20 @@ e.g. `~/.treehouse/eh-mobile-pro-3958c1/2/eh-mobile-pro`. The `<hash>` and
 helpers must match on the pattern rather than an exact path — see
 `_is_mobile_repo`/`_is_frontend_core_repo` in `nvim/plugin/picker.lua`.
 
-## Neovim Version Management (nvimv)
+## Neovim Version Management (Nix)
 
-Neovim versions are managed via [nvimv](https://github.com/jrop/nvimv).
-Tags are stored in `~/.local/share/nvimv/tags/`.
-Launch the stable tag with `nvimv exec stable` (uses default `NVIM_APPNAME=nvim` → `~/.config/nvim`).
+Neovim comes from nixpkgs (`neovim` in `nix/common/home.nix`), so its version is locked in `nix/flake.lock`.
+The config in `nvim/` is linked into `~/.config/nvim` and is not tied to the version.
 
-```bash
-# List installed tags
-nvimv list
-
-# Install a tag (stable or nightly)
-nvimv install stable
-
-# Upgrade an existing tag to the latest release
-nvimv upgrade stable
-
-# Remove a tag
-nvimv remove stable
-
-# Execute nvim with a tag
-nvimv exec stable
-```
-
-**Upgrading Neovim:** run `nvimv upgrade stable`. If `vim.health` reports stale
-`$VIMRUNTIME` files, remove and reinstall the tag:
+**Upgrading Neovim:** nixpkgs updates every package together, so Neovim moves only when nixpkgs is updated.
 
 ```bash
-nvimv remove stable && nvimv install stable
+cd ~/p/dotfiles/nix
+nix flake update nixpkgs
+sudo darwin-rebuild switch --flake ~/p/dotfiles/nix#mbp
 ```
+
+Commit `nix/flake.lock` after the switch. Check the version with `nvim --version`.
 
 ## Neovim Architecture
 

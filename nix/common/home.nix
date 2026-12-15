@@ -40,6 +40,8 @@ in
       mpc
       mpd
       mpv
+      # Neovim 0.12 with built-in vim.pack. Upgrade with `nix flake update nixpkgs`, then switch.
+      neovim
       nixfmt
       # Python with openpyxl, used by the xls-viewer.nvim plugin (python_cmd = 'python3').
       (python3.withPackages (ps: [ ps.openpyxl ]))

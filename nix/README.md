@@ -100,7 +100,6 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 
 - Rust toolchain via rustup, so that `~/.cargo/env` exists. `zshenv` skips it when missing, but cargo tools need it.
 - `mise install` inside `~/p/dotfiles` to install Node, Lua and Ruby from `.tool-versions`.
-- Neovim through `nvimv`.
 - macOS only: grant Accessibility and Input Monitoring to AeroSpace and Karabiner-Elements.
 - mpd does not start at login: `mpd` and `mpc` are installed, but no service runs them.
   The Mac mini still runs mpd with `brew services` until Homebrew is migrated to Nix.
@@ -125,6 +124,7 @@ Karabiner-Elements also needs its DriverKit extension approved in System Setting
 - Edit configs in `~/p/dotfiles`. Out-of-store symlinks mean changes take effect without a rebuild.
 - Change CLI packages and shared user files in `common/home.nix`, GUI apps and fonts in `darwin/system.nix`, and macOS-only files in `darwin/home.nix`. Then run `darwin-rebuild switch`.
 - Nix only sees git-tracked files, so run `git add` on new files before building.
+- Upgrading Neovim (and every other nixpkgs package) means `nix flake update nixpkgs`, then `darwin-rebuild switch`, then commit `flake.lock`.
 - Personal skills live in `~/p/agents/skills`. Each one is linked into `~/.claude/skills` by an activation step, so a new skill appears after `darwin-rebuild switch`.
   `aikido-device-protection` is skipped because another tool generates it. `~/.claude/skills` is a real directory, so `synced` and `.trash` are left alone.
 
