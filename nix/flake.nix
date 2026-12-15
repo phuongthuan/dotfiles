@@ -13,15 +13,12 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    nix-homebrew.url = "github:zhaofengli/nix-homebrew";
   };
 
   outputs =
     inputs@{
       nix-darwin,
       home-manager,
-      nix-homebrew,
       ...
     }:
     let
@@ -35,19 +32,11 @@
       darwinHome = "/Users/${username}";
     in
     {
-      # macOS: system settings, Homebrew, and the user environment, applied with darwin-rebuild.
+      # macOS: system settings, apps, and the user environment, applied with darwin-rebuild.
       darwinConfigurations.mbp = nix-darwin.lib.darwinSystem {
         specialArgs = mkSpecialArgs darwinHome;
         modules = [
           ./darwin/system.nix
-          nix-homebrew.darwinModules.nix-homebrew
-          {
-            nix-homebrew = {
-              enable = true;
-              user = username;
-              autoMigrate = true;
-            };
-          }
           home-manager.darwinModules.home-manager
           {
             home-manager = {

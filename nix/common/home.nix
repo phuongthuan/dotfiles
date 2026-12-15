@@ -20,18 +20,29 @@ in
 
     packages = with pkgs; [
       bat
+      bitwarden-cli
+      cocoapods
       curl
+      defaultbrowser
       fd
       fzf
       gh
+      git
+      gitleaks
       go
+      herdr
       imagemagick
       jq
       libyaml
+      macmon
       mise
       mpc
+      mpd
+      mpv
+      nixfmt
       ripgrep
       starship
+      tailscale
       tealdeer
       tree
       watchman
