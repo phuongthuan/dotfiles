@@ -46,8 +46,11 @@ in
     nerd-fonts.victor-mono
   ];
 
-  # The AeroSpace module installs the app. Configuration files come from darwin/home.nix.
-  # AeroSpace reads ~/.config/aerospace/aerospace.toml because no settings are set here.
-  services.aerospace.enable = true;
-
+  # The AeroSpace module installs the app and runs it with --config-path. With no settings, the module writes
+  # its own default config to the Nix store, so the repo config was ignored. Read the repo file here instead.
+  # Unlike an out-of-store symlink, a change to aerospace/aerospace.toml needs darwin-rebuild switch.
+  services.aerospace = {
+    enable = true;
+    settings = builtins.fromTOML (builtins.readFile ../../aerospace/aerospace.toml);
+  };
 }
