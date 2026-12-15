@@ -54,7 +54,24 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 
    Replace `backup.enc` with the path to the backup file.
 
-6. Build and activate:
+6. Point the shell and git config at the repo. Nix does not link `~/.zprofile`, `~/.zshrc` or `~/.gitconfig`,
+   because Aikido Endpoint Protection writes blocks into them. Keep those blocks and add these lines:
+
+   ```bash
+   # ~/.zprofile
+   source ~/p/dotfiles/zsh/.zprofile
+
+   # ~/.zshrc
+   source ~/p/dotfiles/zsh/zshrc
+   ```
+
+   ```gitconfig
+   # ~/.gitconfig
+   [include]
+     path = ~/p/dotfiles/.gitconfig
+   ```
+
+7. Build and activate:
 
    ```bash
    sudo nix run github:LnL7/nix-darwin/ae70586711ad0be3f5a17b542809c9bc190f207a#darwin-rebuild -- switch --flake ~/p/dotfiles/nix#mbp
@@ -63,13 +80,13 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
    Use the nix-darwin revision pinned in `flake.lock`, so this switch matches the modules in the repo.
    Home Manager renames any existing file it would replace to `<name>.backup`, so check for `*.backup` files after the first switch.
 
-7. After the first switch, use `darwin-rebuild` directly:
+8. After the first switch, use `darwin-rebuild` directly:
 
    ```bash
    sudo darwin-rebuild switch --flake ~/p/dotfiles/nix#mbp
    ```
 
-8. Commit `nix/flake.lock` once it has been generated.
+9. Commit `nix/flake.lock` once it has been generated.
 
 ## Manual steps not covered by Nix yet
 
@@ -98,6 +115,8 @@ When a version changes, update this table and the checksum together.
 - Edit configs in `~/p/dotfiles`. Out-of-store symlinks mean changes take effect without a rebuild.
 - Change CLI packages and shared user files in `common/home.nix`, GUI apps and fonts in `darwin/system.nix`, and macOS-only files in `darwin/home.nix`. Then run `darwin-rebuild switch`.
 - Nix only sees git-tracked files, so run `git add` on new files before building.
+- Personal skills live in `~/p/agents/skills`. Each one is linked into `~/.claude/skills` by an activation step, so a new skill appears after `darwin-rebuild switch`.
+  `aikido-device-protection` is skipped because another tool generates it. `~/.claude/skills` is a real directory, so `synced` and `.trash` are left alone.
 
 ## References
 
