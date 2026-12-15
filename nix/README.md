@@ -1,0 +1,54 @@
+# nix
+
+nix-darwin and home-manager configuration for the MacBook Pro.
+
+Status: not built or activated yet. Validate it on a machine before relying on it.
+
+## Layout
+
+- `flake.nix`: inputs and the `mbp` host definition.
+- `darwin.nix`: system-level settings and the Homebrew list (casks and a few formulae).
+- `home.nix`: user packages and out-of-store symlinks into `~/p/dotfiles`.
+
+## Bootstrap on a fresh Mac
+
+1. Install Xcode Command Line Tools: `xcode-select --install`.
+2. Install Determinate Nix, which survives macOS upgrades better than the upstream installer.
+3. Restore `~/.ssh` from backup, or create a new key and add it to GitHub.
+4. Clone the repos:
+
+   ```bash
+   git clone git@github.com:phuongthuan/dotfiles.git ~/p/dotfiles
+   git -C ~/p/dotfiles switch nix-darwin
+   git clone git@github.com:phuongthuan/agents.git ~/p/agents
+   ```
+
+5. Restore the local-only files `zsh/eh.zsh` and `zsh/secret.zsh` from backup.
+6. Build and activate:
+
+   ```bash
+   sudo nix run nix-darwin -- switch --flake ~/p/dotfiles/nix#mbp
+   ```
+
+7. After the first switch, use `darwin-rebuild` directly:
+
+   ```bash
+   sudo darwin-rebuild switch --flake ~/p/dotfiles/nix#mbp
+   ```
+
+8. Commit `nix/flake.lock` once it has been generated.
+
+## Manual steps not covered by Nix yet
+
+- Oh My Zsh and the `zsh-autosuggestions` plugin in `~/.oh-my-zsh/custom/plugins`.
+- Rust toolchain via rustup, so that `~/.cargo/env` exists (`.zshenv` sources it).
+- `mise install` inside `~/p/dotfiles` to install Node, Lua and Ruby from `.tool-versions`.
+- Neovim through `nvimv`.
+- tmux plugins: start tmux and press `` ` + I ``.
+- Grant Accessibility and Input Monitoring to AeroSpace and Karabiner-Elements.
+
+## Day to day
+
+- Edit configs in `~/p/dotfiles`. Out-of-store symlinks mean changes take effect without a rebuild.
+- Change packages, casks or brews in `darwin.nix` or `home.nix`, then run `darwin-rebuild switch`.
+- Nix only sees git-tracked files, so run `git add` on new files before building.
