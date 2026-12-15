@@ -1,7 +1,6 @@
 # nix
 
 Nix configuration for the MacBook Pro (nix-darwin).
-Linux is not set up yet. See "Adding Linux later" below.
 
 Status: not built or activated yet.
 Validate it on a machine before relying on it.
@@ -90,13 +89,6 @@ When a version changes, update this table and the checksum together.
 - Edit configs in `~/p/dotfiles`. Out-of-store symlinks mean changes take effect without a rebuild.
 - Change CLI packages and shared user files in `common/home.nix`, GUI apps and fonts in `darwin/system.nix`, and macOS-only files in `darwin/home.nix`. Then run `darwin-rebuild switch`.
 - Nix only sees git-tracked files, so run `git add` on new files before building.
-
-## Adding Linux later
-
-1. Add `linux/home.nix` with the Linux-only user files.
-2. Add a `homeConfigurations.linux` output to `flake.nix` that uses `common/home.nix` and `linux/home.nix`. Use `home-manager.lib.homeManagerConfiguration` with `pkgs = nixpkgs.legacyPackages.x86_64-linux`.
-3. Move macOS-only settings out of the shared files first, such as the `osxkeychain` credential helper in `.gitconfig` and `pbcopy` in the zsh helpers.
-4. NixOS would need a separate `nixosConfigurations` output with system-level settings.
 
 ## References
 
