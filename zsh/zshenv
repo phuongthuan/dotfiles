@@ -6,4 +6,8 @@
 if [ "$HERDR_ENV" = "1" ] && [ -z "$SSH_TTY" ]; then
   export SSH_TTY="$(tty 2>/dev/null)"
 fi
-export PATH=/opt/homebrew/bin:$PATH
+
+# platform-specific environment (macOS: Homebrew bin first in PATH)
+case "$OSTYPE" in
+  darwin*) . "$HOME/.config/zsh/platform/darwin-env.zsh" ;;
+esac

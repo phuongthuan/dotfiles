@@ -5,8 +5,6 @@ export REACT_EDITOR="nvim"
 export NVIM_CONFIG_DIR="$HOME/.config/nvim"
 export DOTFILES="$HOME/.dotfiles"
 export PERSONAL_NOTES="$HOME/Documents/Notes"
-export ICLOUD_DRIVE="$HOME/Library/Mobile Documents/com~apple~CloudDocs"
-export ICLOUD_DRIVE_OBSIDIAN_DIR="$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/Notes"
 
 # set XDG config home
 export XDG_CONFIG_HOME="$HOME/.config"
@@ -21,26 +19,13 @@ export PATH="$HOME/.local/share/mise/installs/ruby/3.1.4/bin:$PATH"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-eval "$(/opt/homebrew/bin/brew shellenv)"
+# platform-specific login environment (macOS: Homebrew, JDK, Android SDK, PostgreSQL, iCloud)
+case "$OSTYPE" in
+  darwin*) . "$HOME/.config/zsh/platform/darwin-profile.zsh" ;;
+esac
 
 # tmux
 export TMUX_CONF="$HOME/.config/tmux/tmux.conf"
 
 # herocli
 export PATH=$PATH:$HOME/.local/bin
-
-# opencode
-export PATH=/Users/thuan/.opencode/bin:$PATH
-
-# java JDK
-export JAVA_HOME="/Library/Java/JavaVirtualMachines/zulu-17.jdk/Contents/Home"
-
-# android SDK
-export ANDROID_SDK_ROOT="$HOME/Library/Android/sdk"
-export PATH="$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/platform-tools:$PATH"
-
-# postgresql@16
-export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"
-
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/thuan/.lmstudio/bin"

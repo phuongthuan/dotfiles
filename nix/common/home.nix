@@ -11,6 +11,7 @@ let
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/${path}";
 in
 {
+  # Shared by every machine. Platform-specific files live in darwin/ and linux/.
   home = {
     inherit username;
     homeDirectory = home;
@@ -59,14 +60,11 @@ in
       ".config/nvim".source = link "nvim";
       ".config/tmux".source = link "tmux";
       ".config/ghostty".source = link "ghostty";
-      ".config/aerospace".source = link "aerospace";
-      ".config/karabiner".source = link "karabiner";
       ".config/starship".source = link "starship";
       ".config/tmuxinator".source = link "tmuxinator";
 
       # Link only config files. These directories also hold runtime state (sockets, logs, database).
       ".config/herdr/config.toml".source = link "herdr/config.toml";
-      ".config/mpd/mpd.conf".source = link "mpd/mpd.conf";
     };
   };
 
