@@ -26,6 +26,7 @@ in
       curl
       defaultbrowser
       fd
+      ffmpeg
       fzf
       gh
       git
