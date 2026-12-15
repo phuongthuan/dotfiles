@@ -62,7 +62,7 @@ helpers must match on the pattern rather than an exact path — see
 
 ## Neovim Version Management (nvimv)
 
-Neovim versions are managed via [nvimv](https://github.com/nicholasgasior/nvimv).
+Neovim versions are managed via [nvimv](https://github.com/jrop/nvimv).
 Tags are stored in `~/.local/share/nvimv/tags/`.
 Launch the stable tag with `nvimv exec stable` (uses default `NVIM_APPNAME=nvim` → `~/.config/nvim`).
 
