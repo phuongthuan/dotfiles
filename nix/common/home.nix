@@ -20,6 +20,9 @@ in
     stateVersion = "26.11";
 
     packages = with pkgs; [
+      # LSP servers for nvim (lsp/*.lua, vim.lsp.enable in plugin/lsp.lua).
+      bash-language-server
+      basedpyright
       bat
       bitwarden-cli
       cocoapods
@@ -36,6 +39,7 @@ in
       imagemagick
       jq
       libyaml
+      lua-language-server
       macmon
       mise
       mpc
@@ -47,11 +51,16 @@ in
       # Python with openpyxl, used by the xls-viewer.nvim plugin (python_cmd = 'python3').
       (python3.withPackages (ps: [ ps.openpyxl ]))
       ripgrep
+      ruby-lsp
       starship
       tealdeer
       tree
+      # CLI used by nvim-treesitter (main branch) to build parsers; needs 0.26.1+.
+      tree-sitter
+      typescript-language-server
       watchman
       wget
+      yaml-language-server
       yt-dlp
       zoxide
     ];
