@@ -1,20 +1,19 @@
 # nix
 
-Nix configuration for the MacBook Pro (nix-darwin) and for a non-NixOS Linux machine (home-manager only).
+Nix configuration for the MacBook Pro (nix-darwin).
+Linux is not set up yet. See "Adding Linux later" below.
 
 Status: not built or activated yet.
 Validate it on a machine before relying on it.
 
 ## Layout
 
-- `flake.nix`: inputs, the `mbp` macOS host and the `linux` home-manager configuration.
-- `common/home.nix`: packages and symlinks shared by every machine.
+- `flake.nix`: inputs and the `mbp` macOS host.
+- `common/home.nix`: packages and symlinks for the user environment.
 - `darwin/system.nix`: nix-darwin system settings and the Homebrew list.
 - `darwin/home.nix`: user files that only exist on macOS (AeroSpace, Karabiner, MPD).
-- `linux/home.nix`: user files that only exist on Linux. Empty for now.
-- `../zsh/platform/`: macOS environment snippets, sourced from `zshenv` and `.zprofile` when `$OSTYPE` is `darwin*`.
 
-The username is set once in `flake.nix`. The home directory is `/Users/<user>` on macOS and `/home/<user>` on Linux.
+The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 
 ## Bootstrap on a fresh Mac
 
@@ -45,23 +44,6 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>` o
 
 8. Commit `nix/flake.lock` once it has been generated.
 
-## Bootstrap on Linux (not NixOS)
-
-Not tested yet.
-
-1. Install Determinate Nix. Its installer supports Linux through systemd.
-2. Clone `dotfiles` (branch `nix-darwin`) and `agents` as above.
-3. Restore `zsh/eh.zsh` and `zsh/secret.zsh` from backup.
-4. Apply the user environment:
-
-   ```bash
-   nix run home-manager/master -- switch --flake ~/p/dotfiles/nix#linux
-   ```
-
-5. Later, use `home-manager switch --flake ~/p/dotfiles/nix#linux`.
-
-NixOS is not covered yet. It would need a `nixosConfigurations` output with system-level settings.
-
 ## Manual steps not covered by Nix yet
 
 - Oh My Zsh and the `zsh-autosuggestions` plugin in `~/.oh-my-zsh/custom/plugins`.
@@ -74,9 +56,15 @@ NixOS is not covered yet. It would need a `nixosConfigurations` output with syst
 ## Day to day
 
 - Edit configs in `~/p/dotfiles`. Out-of-store symlinks mean changes take effect without a rebuild.
-- On macOS, change packages, casks or brews in `darwin/system.nix`, shared user files in `common/home.nix`, and macOS-only files in `darwin/home.nix`. Then run `darwin-rebuild switch`.
-- On Linux, use `common/home.nix` and `linux/home.nix`, then run `home-manager switch`.
+- Change packages, casks or brews in `darwin/system.nix`, shared user files in `common/home.nix`, and macOS-only files in `darwin/home.nix`. Then run `darwin-rebuild switch`.
 - Nix only sees git-tracked files, so run `git add` on new files before building.
+
+## Adding Linux later
+
+1. Add `linux/home.nix` with the Linux-only user files.
+2. Add a `homeConfigurations.linux` output to `flake.nix` that uses `common/home.nix` and `linux/home.nix`. Use `home-manager.lib.homeManagerConfiguration` with `pkgs = nixpkgs.legacyPackages.x86_64-linux`.
+3. Move macOS-only settings out of the shared files first, such as the `osxkeychain` credential helper in `.gitconfig` and `pbcopy` in the zsh helpers.
+4. NixOS would need a separate `nixosConfigurations` output with system-level settings.
 
 ## References
 

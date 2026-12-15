@@ -1,4 +1,4 @@
-# /Users/thuan/.config/tmuxinator/mainapp.yml
+# ~/.config/tmuxinator/mainapp.yml
 
 name: mainapp
 root: ~/p/eh/employment-hero

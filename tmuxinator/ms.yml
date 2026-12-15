@@ -1,4 +1,4 @@
-# /Users/thuan/.config/tmuxinator/ms.yml
+# ~/.config/tmuxinator/ms.yml
 
 name: marketplace
 root: ~/p/eh/marketplace-service

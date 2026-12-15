@@ -11,7 +11,7 @@ let
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/${path}";
 in
 {
-  # Shared by every machine. Platform-specific files live in darwin/ and linux/.
+  # Shared user files. macOS-only files live in darwin/.
   home = {
     inherit username;
     homeDirectory = home;

@@ -1,5 +1,5 @@
 {
-  description = "Personal machine setup: nix-darwin on macOS, home-manager on macOS and Linux";
+  description = "Personal machine setup: nix-darwin and home-manager on macOS";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
@@ -19,7 +19,6 @@
 
   outputs =
     inputs@{
-      nixpkgs,
       nix-darwin,
       home-manager,
       nix-homebrew,
@@ -27,7 +26,6 @@
     }:
     let
       username = "thuan";
-      linuxSystem = "x86_64-linux";
 
       # Values passed to every module. dotfilesDir and the agents path are derived from home.
       mkSpecialArgs = home: {
@@ -35,7 +33,6 @@
         dotfilesDir = "${home}/p/dotfiles";
       };
       darwinHome = "/Users/${username}";
-      linuxHome = "/home/${username}";
     in
     {
       # macOS: system settings, Homebrew, and the user environment, applied with darwin-rebuild.
@@ -63,16 +60,6 @@
               ];
             };
           }
-        ];
-      };
-
-      # Linux without NixOS: user environment only, applied with home-manager switch.
-      homeConfigurations.linux = home-manager.lib.homeManagerConfiguration {
-        pkgs = nixpkgs.legacyPackages.${linuxSystem};
-        extraSpecialArgs = mkSpecialArgs linuxHome;
-        modules = [
-          ./common/home.nix
-          ./linux/home.nix
         ];
       };
     };

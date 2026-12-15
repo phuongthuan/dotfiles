@@ -1,4 +1,4 @@
-# /Users/thuan/.config/tmuxinator/ats.yml
+# ~/.config/tmuxinator/ats.yml
 
 name: ats
 root: ~/p/eh/ATSMobile

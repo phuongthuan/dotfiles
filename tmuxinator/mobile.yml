@@ -1,4 +1,4 @@
-# /Users/thuan/.config/tmuxinator/mobile.yml
+# ~/.config/tmuxinator/mobile.yml
 
 name: mobile
 root: ~/p/eh/eh-mobile-pro

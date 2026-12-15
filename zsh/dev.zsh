@@ -43,8 +43,8 @@ ytc() {
   echo -e "\n\033[32m Running Test File: $TEST_FILE \033[0m"
   echo -e "\033[32m Collecting Coverage From: $SOURCE_GLOB \033[0m\n"
 }
-# Running Test File: /Users/thuan/p/eh/eh-mobile-pro/app/components/employeeStatus/__test__/utils.spec.js
-#  Collecting Coverage From: /Users/thuan/p/eh/eh-mobile-pro/app/components/employeeStatus/utils.{ts,tsx,js}
+# Running Test File: ~/p/eh/eh-mobile-pro/app/components/employeeStatus/__test__/utils.spec.js
+#  Collecting Coverage From: ~/p/eh/eh-mobile-pro/app/components/employeeStatus/utils.{ts,tsx,js}
 
 # Run maestro test with debug output
 mte() {

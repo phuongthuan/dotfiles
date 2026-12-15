@@ -1,4 +1,4 @@
-# /Users/thuan/.config/tmuxinator/frontend.yml
+# ~/.config/tmuxinator/frontend.yml
 
 name: fe-core
 root: ~/p/eh/frontend-core
