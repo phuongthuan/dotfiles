@@ -107,16 +107,18 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 
 ### Apps installed by hand
 
-Ghostty is not available in nixpkgs for macOS, so install it from the vendor download.
+Ghostty is not available in nixpkgs for macOS. Karabiner-Elements from nixpkgs installs only the app, not the helpers that macOS needs, so it does not work here. Install both from the vendor download.
 
-Versions and checksums come from Homebrew's cask metadata on 2026-12-15.
+Ghostty's checksum comes from Homebrew's cask metadata on 2026-12-15. Karabiner's comes from the sha256 digest on its GitHub release.
 Check the downloaded file with `shasum -a 256 <file>`.
 
 | App | Version | Download | sha256 |
 |---|---|---|---|
 | Ghostty | 1.4.0 | https://release.files.ghostty.org/1.4.0/Ghostty.dmg | 3a02075dbd24318d778426af41dee5507d53ecc4578ede96912ec9ce6d18d3e8 |
+| Karabiner-Elements | 17.0.0 | https://github.com/pqrs-org/Karabiner-Elements/releases/download/v17.0.0/Karabiner-Elements-17.0.0.dmg | 97730c7d4dc831cf2fb5b5ee534ed19f885b205bf8470bf6b201f932046a53aa |
 
 When a version changes, update this table and the checksum together.
+Karabiner-Elements also needs its DriverKit extension approved in System Settings > General > Login Items & Extensions.
 
 ## Day to day
 

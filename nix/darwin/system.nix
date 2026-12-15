@@ -37,7 +37,6 @@ in
   # GUI apps from nixpkgs. nix-darwin links them into /Applications/Nix Apps.
   environment.systemPackages = with pkgs; [
     iina
-    karabiner-elements
     slack
     stats
   ];
