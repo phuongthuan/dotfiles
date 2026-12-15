@@ -50,7 +50,6 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 - Rust toolchain via rustup, so that `~/.cargo/env` exists (`zshenv` sources it).
 - `mise install` inside `~/p/dotfiles` to install Node, Lua and Ruby from `.tool-versions`.
 - Neovim through `nvimv`.
-- tmux plugins: start tmux and press `` ` + I ``.
 - macOS only: grant Accessibility and Input Monitoring to AeroSpace and Karabiner-Elements.
 
 ## Day to day

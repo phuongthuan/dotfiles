@@ -19,7 +19,7 @@ VictorMono Nerd Font | **Theme:** Gruvbox Dark (consistent across all tools)
 | --------------- | ----------------------------------------------------------- |
 | Editor          | Neovim (Lua, `vim.pack` — Neovim's built-in plugin manager) |
 | Terminal        | Ghostty (primary), Alacritty, Kitty, WezTerm                |
-| Multiplexer     | Tmux + TPM plugins + tmuxinator sessions                    |
+| Multiplexer     | herdr (terminal multiplexer for coding agents)              |
 | Shell           | Zsh + oh-my-zsh + Starship prompt                           |
 | Window Manager  | AeroSpace (i3-like tiling for macOS)                        |
 | Version Manager | mise — Node.js 20.19.4, Ruby 3.1.4, Lua 5.1                 |
@@ -28,16 +28,13 @@ VictorMono Nerd Font | **Theme:** Gruvbox Dark (consistent across all tools)
 
 ```bash
 # Format Lua files
-stylua nvim/lua/**/*.lua
+stylua nvim
 
 # Check Lua formatting without writing
-stylua --check nvim/lua/**/*.lua
+stylua --check nvim
 
 # Install all Homebrew packages
 brew bundle
-
-# Reload tmux config
-tmux source-file ~/.dotfiles/tmux/tmux.conf
 
 # Source zsh config
 source ~/.dotfiles/zsh/zshrc
@@ -61,14 +58,13 @@ Treehouse worktree paths follow this convention:
 e.g. `~/.treehouse/eh-mobile-pro-3958c1/2/eh-mobile-pro`. The `<hash>` and
 `<worktree-id>` segments are opaque and vary per checkout, so repo-detection
 helpers must match on the pattern rather than an exact path — see
-`is_mobile_repo`/`is_frontend_core_repo` in `nvim/lua/functions.lua`.
+`_is_mobile_repo`/`_is_frontend_core_repo` in `nvim/plugin/picker.lua`.
 
 ## Neovim Version Management (nvimv)
 
-Neovim versions are managed via
-[nvimv](https://github.com/nicholasgasior/nvimv). Tags are stored in
-`~/.local/share/nvimv/tags/`. The `nn` alias runs the stable tag:
-`nvimv exec stable` (uses default `NVIM_APPNAME=nvim` → `~/.config/nvim`).
+Neovim versions are managed via [nvimv](https://github.com/jrop/nvimv).
+Tags are stored in `~/.local/share/nvimv/tags/`.
+Launch the stable tag with `nvimv exec stable` (uses default `NVIM_APPNAME=nvim` → `~/.config/nvim`).
 
 ```bash
 # List installed tags
@@ -96,11 +92,10 @@ nvimv remove stable && nvimv install stable
 
 ## Neovim Architecture
 
-Primary config: `nvim/` (uses `vim.pack`, Neovim's built-in plugin manager).
-`nvim-legacy/` is a backup — don't touch it unless explicitly asked.
+Config: `nvim/` (uses `vim.pack`, Neovim's built-in plugin manager).
 
 **Load order:** `init.lua` → `config` → `packer` → `keymaps` → `autocmds` →
-`commands` → `functions` → `gh-cli`
+`commands` → `functions` → `gh-cli` → `mpc`
 
 ```
 nvim/
@@ -112,6 +107,7 @@ nvim/
 │   ├── commands.lua          # Custom Ex commands
 │   ├── functions.lua         # Shared Lua functions
 │   ├── gh-cli.lua            # GitHub CLI integration
+│   ├── mpc.lua               # Music player client commands and keymaps (MPD over SSH)
 │   ├── packer.lua            # vim.pack setup + PackUpdate/PackStatus/PackDelete commands
 │   ├── utils.lua             # Shared module: mapper_factory, env vars, icons, colors
 │   └── overseer/template/    # Overseer task templates (yarn, mobile, maestro, etc.)
@@ -121,7 +117,9 @@ nvim/
 │   ├── treesitter.lua        # Treesitter
 │   ├── picker.lua            # File/symbol picker (MiniPick)
 │   ├── git.lua               # Git integration
+│   ├── clue.lua              # Keymap hints (mini.clue)
 │   ├── coding.lua            # Editing utilities (pairs, jump, ai, autotag)
+│   ├── editor.lua            # Editing tools (oil, surround, spectre, visual-multi, toggleterm)
 │   ├── format.lua            # Formatting
 │   ├── harpoon.lua           # Harpoon file marks
 │   ├── heirline.lua          # Status line
@@ -194,7 +192,7 @@ falling into three patterns:
   (`recipes.md`, `api.md`, `guides.md`, etc.) cover deep-dive topics — check
   both.
 - **Markdown only, no `doc/` dir** (heirline.nvim, harpoon, image.nvim,
-  nvim-tmux-navigation, nvim-ts-autotag, xls-viewer.nvim): read `README.md`
+  nvim-ts-autotag, xls-viewer.nvim): read `README.md`
   at the plugin root, plus any other `.md` files present (e.g. heirline.nvim's
   `cookbook.md`).
 
@@ -222,7 +220,7 @@ falling into three patterns:
 
 ## Gruvbox Colors
 
-Use these across all configs (tmux, terminal, Starship, etc.):
+Use these across all configs (Ghostty, herdr, Neovim, etc.):
 
 ```
 hard-black: #282828   black:      #3c3836   white:   #fbf1c7
@@ -231,13 +229,9 @@ blue:       #458588   light-blue: #83a598   green:   #b8bb26
 aqua:       #8ec07c   red:        #cc241d   yellow:  #fabd2f
 ```
 
-In tmux configs, reference via variables: `#{@aqua}`, `#{@purple}`, etc. Tmux
-prefix key is `` ` `` (backtick); window/pane navigation is integrated with
-Neovim (C-h/j/k/l); `allow-rename` is off.
-
 ## Reference Files
 
 - LSP configs: `nvim/lsp/*.lua` (basedpyright, bashls, lua_ls, ruby_lsp, ts_ls,
   yamlls)
 - Snippets (VS Code format): `snippets/` — lua, typescript, shell, html, json,
-  markdown
+  markdown, package

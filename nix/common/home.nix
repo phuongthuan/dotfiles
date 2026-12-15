@@ -50,7 +50,6 @@ in
       ".zshrc".source = link "zsh/zshrc";
       ".gitconfig".source = link ".gitconfig";
       ".gitignore".source = link ".gitignore";
-      ".tmux.conf".source = link "tmux/tmux.conf";
       ".tool-versions".source = link ".tool-versions";
 
       # Claude Code skills live in the agents repo.
@@ -58,10 +57,8 @@ in
 
       ".config/zsh".source = link "zsh";
       ".config/nvim".source = link "nvim";
-      ".config/tmux".source = link "tmux";
       ".config/ghostty".source = link "ghostty";
       ".config/starship".source = link "starship";
-      ".config/tmuxinator".source = link "tmuxinator";
 
       # Link only config files. These directories also hold runtime state (sockets, logs, database).
       ".config/herdr/config.toml".source = link "herdr/config.toml";
