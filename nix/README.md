@@ -2,7 +2,8 @@
 
 nix-darwin and home-manager configuration for the MacBook Pro.
 
-Status: not built or activated yet. Validate it on a machine before relying on it.
+Status: not built or activated yet.
+Validate it on a machine before relying on it.
 
 ## Layout
 
@@ -13,7 +14,8 @@ Status: not built or activated yet. Validate it on a machine before relying on i
 ## Bootstrap on a fresh Mac
 
 1. Install Xcode Command Line Tools: `xcode-select --install`.
-2. Install Determinate Nix, which survives macOS upgrades better than the upstream installer.
+2. Install Determinate Nix (see https://docs.determinate.systems/).
+   `darwin.nix` sets `nix.enable = false`, so nix-darwin leaves the Nix daemon to Determinate.
 3. Restore `~/.ssh` from backup, or create a new key and add it to GitHub.
 4. Clone the repos:
 
@@ -27,7 +29,7 @@ Status: not built or activated yet. Validate it on a machine before relying on i
 6. Build and activate:
 
    ```bash
-   sudo nix run nix-darwin -- switch --flake ~/p/dotfiles/nix#mbp
+   sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/p/dotfiles/nix#mbp
    ```
 
 7. After the first switch, use `darwin-rebuild` directly:
@@ -52,3 +54,10 @@ Status: not built or activated yet. Validate it on a machine before relying on i
 - Edit configs in `~/p/dotfiles`. Out-of-store symlinks mean changes take effect without a rebuild.
 - Change packages, casks or brews in `darwin.nix` or `home.nix`, then run `darwin-rebuild switch`.
 - Nix only sees git-tracked files, so run `git add` on new files before building.
+
+## References
+
+- [nix-darwin manual](https://nix-darwin.github.io/nix-darwin/manual/)
+- [Home Manager manual](https://nix-community.github.io/home-manager/)
+- [nix-homebrew](https://github.com/zhaofengli/nix-homebrew)
+- [Determinate Nix documentation](https://docs.determinate.systems/)

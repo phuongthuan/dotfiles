@@ -14,7 +14,8 @@ in
   home = {
     inherit username;
     homeDirectory = home;
-    stateVersion = "25.11";
+    # Latest released Home Manager state version, for a fresh install.
+    stateVersion = "26.11";
 
     packages = with pkgs; [
       bat

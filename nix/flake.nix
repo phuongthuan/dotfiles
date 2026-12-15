@@ -32,8 +32,8 @@
       specialArgs = { inherit username home dotfilesDir; };
     in
     {
+      # The platform is set in darwin.nix (nixpkgs.hostPlatform), as in the nix-darwin README.
       darwinConfigurations.mbp = nix-darwin.lib.darwinSystem {
-        system = "aarch64-darwin";
         inherit specialArgs;
         modules = [
           ./darwin.nix

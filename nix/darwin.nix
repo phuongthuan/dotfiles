@@ -4,7 +4,8 @@
   nix.enable = false;
 
   nixpkgs.hostPlatform = "aarch64-darwin";
-  system.stateVersion = 6;
+  # Default state version of the current nix-darwin release (valid range 1-7).
+  system.stateVersion = 7;
   system.primaryUser = username;
 
   users.users.${username}.home = home;
@@ -20,7 +21,14 @@
       cleanup = "none";
     };
 
-    taps = [ "nikitabobko/tap" ];
+    # Non-official tap for AeroSpace. Homebrew 6 refuses to load formulae or casks
+    # from an untrusted tap and aborts activation, so the tap must be marked trusted.
+    taps = [
+      {
+        name = "nikitabobko/tap";
+        trusted = true;
+      }
+    ];
 
     # Kept on Homebrew, same as the old Brewfile. Can move to nixpkgs later.
     brews = [
