@@ -49,9 +49,10 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 6. Build and activate:
 
    ```bash
-   sudo nix run nix-darwin/master#darwin-rebuild -- switch --flake ~/p/dotfiles/nix#mbp
+   sudo nix run github:LnL7/nix-darwin/ae70586711ad0be3f5a17b542809c9bc190f207a#darwin-rebuild -- switch --flake ~/p/dotfiles/nix#mbp
    ```
 
+   Use the nix-darwin revision pinned in `flake.lock`, so this switch matches the modules in the repo.
    Home Manager renames any existing file it would replace to `<name>.backup`, so check for `*.backup` files after the first switch.
 
 7. After the first switch, use `darwin-rebuild` directly:
@@ -68,6 +69,8 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 - `mise install` inside `~/p/dotfiles` to install Node, Lua and Ruby from `.tool-versions`.
 - Neovim through `nvimv`.
 - macOS only: grant Accessibility and Input Monitoring to AeroSpace and Karabiner-Elements.
+- mpd does not start at login: `mpd` and `mpc` are installed, but no service runs them.
+  The Mac mini still runs mpd with `brew services` until Homebrew is migrated to Nix.
 
 ### Apps installed by hand
 

@@ -42,7 +42,6 @@ in
       nixfmt
       ripgrep
       starship
-      tailscale
       tealdeer
       tree
       watchman
