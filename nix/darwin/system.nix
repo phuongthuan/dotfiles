@@ -54,9 +54,16 @@ in
     settings = builtins.fromTOML (builtins.readFile ../../aerospace/aerospace.toml);
   };
 
-  # Keyboard repeat from cheats/osx.cheat. Takes effect after logout.
+  # Settings from cheats/osx.cheat. Keyboard repeat takes effect after logout.
   system.defaults.NSGlobalDomain = {
     KeyRepeat = 2;
     InitialKeyRepeat = 15;
+  };
+
+  system.defaults.finder = {
+    # Show hidden files.
+    AppleShowAllFiles = true;
+    # Hide icons on the desktop.
+    CreateDesktop = false;
   };
 }
