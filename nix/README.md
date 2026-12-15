@@ -14,6 +14,15 @@ Validate it on a machine before relying on it.
 
 The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 
+## Tool ownership
+
+- Nix (`nix-darwin` and `home-manager`) installs CLI tools, GUI apps, fonts, shell plugins, and the config symlinks.
+  It also installs `mise`, the version manager.
+- mise manages language runtimes (Node, Ruby, Lua) through `.tool-versions`.
+  The EH repos pin versions that nixpkgs no longer provides, so mise stays for runtimes.
+- Go comes from Nix (`go` in `common/home.nix`), because no repo pins it in `.tool-versions`.
+- Nix is for this machine only. Team repos do not get a `flake.nix` or a Nix devShell.
+
 ## Bootstrap on a fresh Mac
 
 1. Install Xcode Command Line Tools: `xcode-select --install`.
