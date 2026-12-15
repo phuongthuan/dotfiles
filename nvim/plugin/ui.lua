@@ -123,5 +123,4 @@ require('image').setup({
     neorg = { enabled = false },
   },
   window_overlap_clear_enabled = true,
-  tmux_show_only_in_active_window = true,
 })

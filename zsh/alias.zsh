@@ -1,5 +1,4 @@
 alias vim='/usr/bin/vim'
-alias lz='NVIM_APPNAME="nvim-legacy" nvimv exec stable'
 
 alias arm='arch -arm64'
 alias intel='arch -x86_64'
@@ -45,13 +44,6 @@ alias bru='brew uninstall'
 alias brsl='brew services list'
 alias brs='brew services'
 alias brd='brew doctor'
-
-# tmux
-alias t='tmux'
-alias ta='tmux attach -t'
-
-# tmuxinator
-alias tmx_prac='tmuxinator start prac'
 
 # ruby
 alias bi='bundle install'

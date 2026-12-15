@@ -23,9 +23,6 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
-# tmux
-export TMUX_CONF="$HOME/.config/tmux/tmux.conf"
-
 # herocli
 export PATH=$PATH:$HOME/.local/bin
 
