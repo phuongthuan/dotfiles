@@ -28,10 +28,10 @@ VictorMono Nerd Font | **Theme:** Gruvbox Dark (consistent across all tools)
 
 ```bash
 # Format Lua files
-stylua nvim/lua/**/*.lua
+stylua nvim
 
 # Check Lua formatting without writing
-stylua --check nvim/lua/**/*.lua
+stylua --check nvim
 
 # Install all Homebrew packages
 brew bundle
@@ -58,14 +58,13 @@ Treehouse worktree paths follow this convention:
 e.g. `~/.treehouse/eh-mobile-pro-3958c1/2/eh-mobile-pro`. The `<hash>` and
 `<worktree-id>` segments are opaque and vary per checkout, so repo-detection
 helpers must match on the pattern rather than an exact path — see
-`is_mobile_repo`/`is_frontend_core_repo` in `nvim/lua/functions.lua`.
+`_is_mobile_repo`/`_is_frontend_core_repo` in `nvim/plugin/picker.lua`.
 
 ## Neovim Version Management (nvimv)
 
-Neovim versions are managed via
-[nvimv](https://github.com/nicholasgasior/nvimv). Tags are stored in
-`~/.local/share/nvimv/tags/`. The `nn` alias runs the stable tag:
-`nvimv exec stable` (uses default `NVIM_APPNAME=nvim` → `~/.config/nvim`).
+Neovim versions are managed via [nvimv](https://github.com/nicholasgasior/nvimv).
+Tags are stored in `~/.local/share/nvimv/tags/`.
+Launch the stable tag with `nvimv exec stable` (uses default `NVIM_APPNAME=nvim` → `~/.config/nvim`).
 
 ```bash
 # List installed tags
@@ -96,7 +95,7 @@ nvimv remove stable && nvimv install stable
 Config: `nvim/` (uses `vim.pack`, Neovim's built-in plugin manager).
 
 **Load order:** `init.lua` → `config` → `packer` → `keymaps` → `autocmds` →
-`commands` → `functions` → `gh-cli`
+`commands` → `functions` → `gh-cli` → `mpc`
 
 ```
 nvim/
@@ -108,6 +107,7 @@ nvim/
 │   ├── commands.lua          # Custom Ex commands
 │   ├── functions.lua         # Shared Lua functions
 │   ├── gh-cli.lua            # GitHub CLI integration
+│   ├── mpc.lua               # Music player client commands and keymaps (MPD over SSH)
 │   ├── packer.lua            # vim.pack setup + PackUpdate/PackStatus/PackDelete commands
 │   ├── utils.lua             # Shared module: mapper_factory, env vars, icons, colors
 │   └── overseer/template/    # Overseer task templates (yarn, mobile, maestro, etc.)
@@ -117,7 +117,9 @@ nvim/
 │   ├── treesitter.lua        # Treesitter
 │   ├── picker.lua            # File/symbol picker (MiniPick)
 │   ├── git.lua               # Git integration
+│   ├── clue.lua              # Keymap hints (mini.clue)
 │   ├── coding.lua            # Editing utilities (pairs, jump, ai, autotag)
+│   ├── editor.lua            # Editing tools (oil, surround, spectre, visual-multi, toggleterm)
 │   ├── format.lua            # Formatting
 │   ├── harpoon.lua           # Harpoon file marks
 │   ├── heirline.lua          # Status line
@@ -218,7 +220,7 @@ falling into three patterns:
 
 ## Gruvbox Colors
 
-Use these across all configs (terminal, Starship, etc.):
+Use these across all configs (Ghostty, herdr, Neovim, etc.):
 
 ```
 hard-black: #282828   black:      #3c3836   white:   #fbf1c7
@@ -232,4 +234,4 @@ aqua:       #8ec07c   red:        #cc241d   yellow:  #fabd2f
 - LSP configs: `nvim/lsp/*.lua` (basedpyright, bashls, lua_ls, ruby_lsp, ts_ls,
   yamlls)
 - Snippets (VS Code format): `snippets/` — lua, typescript, shell, html, json,
-  markdown
+  markdown, package
