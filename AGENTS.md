@@ -10,7 +10,7 @@ only; the others will always stay in sync.
 Personal dotfiles for macOS development environment. No traditional build/test
 process — this repo is managed via symlinks to `~/.config/` directories.
 
-**Target OS:** macOS (Darwin) | **Package Manager:** Homebrew | **Font:**
+**Target OS:** macOS (Darwin) | **Package Manager:** Nix (nix-darwin + home-manager, see `nix/README.md`) | **Font:**
 VictorMono Nerd Font | **Theme:** Gruvbox Dark (consistent across all tools)
 
 ## Tool Stack
@@ -33,8 +33,8 @@ stylua nvim
 # Check Lua formatting without writing
 stylua --check nvim
 
-# Install all Homebrew packages
-brew bundle
+# Apply the Nix configuration (nix/README.md)
+sudo darwin-rebuild switch --flake ~/p/dotfiles/nix#mbp
 
 # Source zsh config
 source ~/.dotfiles/zsh/zshrc
