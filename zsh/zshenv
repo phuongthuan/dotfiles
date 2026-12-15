@@ -13,4 +13,3 @@ fi
 if [ "$HERDR_ENV" = "1" ] && [ -z "$SSH_TTY" ]; then
   export SSH_TTY="$(tty 2>/dev/null)"
 fi
-export PATH=/opt/homebrew/bin:$PATH
