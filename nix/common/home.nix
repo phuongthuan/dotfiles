@@ -33,7 +33,6 @@ in
       ripgrep
       starship
       tealdeer
-      tmux
       tree
       watchman
       wget
