@@ -1,0 +1,106 @@
+# nix
+
+Nix configuration for the MacBook Pro (nix-darwin).
+
+Status: not built or activated yet.
+Validate it on a machine before relying on it.
+
+## Layout
+
+- `flake.nix`: inputs and the `mbp` macOS host.
+- `common/home.nix`: packages and symlinks for the user environment.
+- `darwin/system.nix`: nix-darwin system settings, GUI apps, fonts, Oh My Zsh with its plugin, and the AeroSpace and Karabiner services.
+- `darwin/home.nix`: user files that only exist on macOS (AeroSpace, Karabiner, MPD).
+
+The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
+
+## Tool ownership
+
+- Nix (`nix-darwin` and `home-manager`) installs CLI tools, GUI apps, fonts, shell plugins, and the config symlinks.
+  It also installs `mise`, the version manager.
+- mise manages language runtimes (Node, Ruby, Lua) through `.tool-versions`.
+  The EH repos pin versions that nixpkgs no longer provides, so mise stays for runtimes.
+- Go comes from Nix (`go` in `common/home.nix`), because no repo pins it in `.tool-versions`.
+- Nix is for this machine only. Team repos do not get a `flake.nix` or a Nix devShell.
+
+## Bootstrap on a fresh Mac
+
+1. Install Xcode Command Line Tools: `xcode-select --install`.
+2. Install Determinate Nix (see https://docs.determinate.systems/).
+   `darwin/system.nix` sets `nix.enable = false`, so nix-darwin leaves the Nix daemon to Determinate.
+3. Create a new SSH key and add its public key to GitHub under Settings > SSH and GPG keys.
+   Do not copy the private key from another Mac.
+
+   ```bash
+   ssh-keygen -t ed25519
+   pbcopy < ~/.ssh/id_ed25519.pub
+   ssh -T git@github.com
+   ```
+
+4. Clone the repos:
+
+   ```bash
+   git clone git@github.com:phuongthuan/dotfiles.git ~/p/dotfiles
+   git -C ~/p/dotfiles switch nix-darwin
+   git clone git@github.com:phuongthuan/agents.git ~/p/agents
+   ```
+
+5. Restore the local-only files `zsh/eh.zsh` and `zsh/secret.zsh` from the encrypted backup, after the clone in step 4.
+   Enter the backup passphrase when `openssl` asks for it:
+
+   ```bash
+   openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in backup.enc | tar -C ~/p/dotfiles -xzf -
+   ```
+
+   Replace `backup.enc` with the path to the backup file.
+
+6. Build and activate:
+
+   ```bash
+   sudo nix run github:LnL7/nix-darwin/ae70586711ad0be3f5a17b542809c9bc190f207a#darwin-rebuild -- switch --flake ~/p/dotfiles/nix#mbp
+   ```
+
+   Use the nix-darwin revision pinned in `flake.lock`, so this switch matches the modules in the repo.
+   Home Manager renames any existing file it would replace to `<name>.backup`, so check for `*.backup` files after the first switch.
+
+7. After the first switch, use `darwin-rebuild` directly:
+
+   ```bash
+   sudo darwin-rebuild switch --flake ~/p/dotfiles/nix#mbp
+   ```
+
+8. Commit `nix/flake.lock` once it has been generated.
+
+## Manual steps not covered by Nix yet
+
+- Rust toolchain via rustup, so that `~/.cargo/env` exists. `zshenv` skips it when missing, but cargo tools need it.
+- `mise install` inside `~/p/dotfiles` to install Node, Lua and Ruby from `.tool-versions`.
+- Neovim through `nvimv`.
+- macOS only: grant Accessibility and Input Monitoring to AeroSpace and Karabiner-Elements.
+- mpd does not start at login: `mpd` and `mpc` are installed, but no service runs them.
+  The Mac mini still runs mpd with `brew services` until Homebrew is migrated to Nix.
+
+### Apps installed by hand
+
+Ghostty is not available in nixpkgs for macOS, so install it from the vendor download.
+
+Versions and checksums come from Homebrew's cask metadata on 2026-12-15.
+Check the downloaded file with `shasum -a 256 <file>`.
+
+| App | Version | Download | sha256 |
+|---|---|---|---|
+| Ghostty | 1.4.0 | https://release.files.ghostty.org/1.4.0/Ghostty.dmg | 3a02075dbd24318d778426af41dee5507d53ecc4578ede96912ec9ce6d18d3e8 |
+
+When a version changes, update this table and the checksum together.
+
+## Day to day
+
+- Edit configs in `~/p/dotfiles`. Out-of-store symlinks mean changes take effect without a rebuild.
+- Change CLI packages and shared user files in `common/home.nix`, GUI apps and fonts in `darwin/system.nix`, and macOS-only files in `darwin/home.nix`. Then run `darwin-rebuild switch`.
+- Nix only sees git-tracked files, so run `git add` on new files before building.
+
+## References
+
+- [nix-darwin manual](https://nix-darwin.github.io/nix-darwin/manual/)
+- [Home Manager manual](https://nix-community.github.io/home-manager/)
+- [Determinate Nix documentation](https://docs.determinate.systems/)

@@ -1,4 +1,5 @@
-export ZSH="$HOME/.oh-my-zsh"
+# Nix sets ZSH to its own Oh My Zsh (darwin/system.nix). Other machines use the cloned copy.
+export ZSH="${ZSH:-$HOME/.oh-my-zsh}"
 
 export EDITOR="nvim"
 export REACT_EDITOR="nvim"
@@ -21,13 +22,15 @@ export PATH="$HOME/.local/share/mise/installs/ruby/3.1.4/bin:$PATH"
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-eval "$(/opt/homebrew/bin/brew shellenv)"
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
 
 # herocli
 export PATH=$PATH:$HOME/.local/bin
 
 # opencode
-export PATH=/Users/thuan/.opencode/bin:$PATH
+export PATH=$HOME/.opencode/bin:$PATH
 
 # java JDK
 export JAVA_HOME="/Library/Java/JavaVirtualMachines/zulu-17.jdk/Contents/Home"
@@ -40,4 +43,4 @@ export PATH="$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/platform-tools:$PATH"
 export PATH="/opt/homebrew/opt/postgresql@16/bin:$PATH"
 
 # Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/thuan/.lmstudio/bin"
+export PATH="$PATH:$HOME/.lmstudio/bin"
