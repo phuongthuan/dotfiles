@@ -11,12 +11,12 @@
 #   command -v capture-area
 #
 # Notes:
-# - Files go to ~/Pictures/Screenshots, the same folder as the macOS screenshot location in nix/darwin/system.nix.
+# - Files go to ~/Pictures/Screenshots/captures, a subfolder of the macOS screenshot location in nix/darwin/system.nix.
 # - The clipboard gets only the path, so paste it straight into the Claude Code chat.
 # - Cancelling with Esc creates no file and leaves the clipboard unchanged.
 set -eu
 
-DIR="$HOME/Pictures/Screenshots"
+DIR="$HOME/Pictures/Screenshots/captures"
 mkdir -p "$DIR"
 
 FILE="$DIR/Screenshot $(date '+%Y-%m-%d at %H.%M.%S').jpg"
