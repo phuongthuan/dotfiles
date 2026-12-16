@@ -36,6 +36,7 @@ in
 
   # GUI apps from nixpkgs. nix-darwin links them into /Applications/Nix Apps.
   environment.systemPackages = with pkgs; [
+    espanso
     iina
     slack
     stats
