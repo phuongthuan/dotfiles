@@ -41,7 +41,6 @@ send() {
 
   # Use rsync for both files and folders
   rsync -avzP \
-    --delete-after \
     "$source" "$dest" && echo "✅ Success!" || echo "❌ Failed!"
 }
 
