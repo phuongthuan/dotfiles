@@ -67,4 +67,7 @@ in
     # Hide icons on the desktop.
     CreateDesktop = false;
   };
+
+  # Screenshots are saved here. darwin/home.nix creates the folder.
+  system.defaults.screencapture.location = "${home}/Pictures/Screenshots";
 }

@@ -1,8 +1,18 @@
-{ config, dotfilesDir, ... }:
+{
+  config,
+  lib,
+  dotfilesDir,
+  ...
+}:
 let
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/${path}";
 in
 {
+  # macOS saves screenshots to a folder that must exist (system.defaults.screencapture.location).
+  home.activation.createScreenshotsDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run mkdir -p "$HOME/Pictures/Screenshots"
+  '';
+
   # User files that only make sense on macOS.
   home.file = {
     ".config/aerospace".source = link "aerospace";
