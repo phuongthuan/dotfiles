@@ -1,6 +1,28 @@
 #!/bin/sh
-# Keep the Mac awake with the lid closed, switched manually.
-# Usage: keep-awake on|off|status
+# keep-awake: stop the Mac from sleeping when the lid is closed.
+# Use it when a KVM switch shares the monitor and you still need SSH or herdr.
+#
+# Usage:
+#   keep-awake on      before closing the lid (pmset disablesleep 1)
+#   keep-awake off     when you no longer need it
+#   keep-awake status  show the SleepDisabled line from pmset -g
+#
+# Install (once per Mac):
+#   mkdir -p ~/.local/bin
+#   ln -s ~/p/dotfiles/bin/keep-awake ~/.local/bin/keep-awake
+#   command -v keep-awake
+#
+# Notes:
+# - on and off need sudo because they change a power setting. status does not.
+# - Use on only while plugged in. On battery, a closed lid keeps the Mac running and drains the battery.
+#   on still runs on battery, but prints a warning.
+# - The setting stays until keep-awake off, including across restarts. Run status after a restart to check it.
+# - With the lid closed the Mac can get hot. Keep it somewhere with airflow, never in a bag.
+# - Only system sleep is blocked. Lock screen and display sleep still work.
+#
+# Uninstall:
+#   keep-awake off
+#   rm ~/.local/bin/keep-awake
 set -eu
 
 case "${1:-status}" in
