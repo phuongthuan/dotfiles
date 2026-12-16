@@ -121,6 +121,9 @@ in
       # Armada guide, imported by the agent instructions. Lives in the agents repo.
       ".claude/armada.md".source = config.lib.file.mkOutOfStoreSymlink "${home}/p/agents/armada.md";
 
+      # Personal slash commands live in the agents repo, available in every project.
+      ".claude/commands".source = config.lib.file.mkOutOfStoreSymlink "${home}/p/agents/commands";
+
       # herdr agent skill, printed by the herdr binary so it matches the installed version.
       # https://herdr.dev/tui/docs/agent-skill/
       ".claude/skills/herdr/SKILL.md".source = pkgs.runCommand "herdr-agent-skill" { } ''
