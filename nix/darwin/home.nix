@@ -11,5 +11,9 @@ in
     # Only the config file is linked. The directory also holds the MPD database and playlists.
     # The output is macOS CoreAudio, so this config does not carry over to Linux.
     ".config/mpd/mpd.conf".source = link "mpd/mpd.conf";
+
+    # Espanso reads these two files. Its match/packages directory is runtime state and is not managed here.
+    "Library/Application Support/espanso/config/default.yml".source = link "espanso/config/default.yml";
+    "Library/Application Support/espanso/match/base.yml".source = link "espanso/match/base.yml";
   };
 }

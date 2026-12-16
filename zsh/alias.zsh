@@ -9,6 +9,9 @@ alias lv='lua -v'
 
 alias cc='clear'
 
+# Apply the nix-darwin configuration (nix/README.md)
+alias nrs='sudo darwin-rebuild switch --flake ~/p/dotfiles/nix#mbp'
+
 # treehouse
 alias th='treehouse'
 alias ths='treehouse status'

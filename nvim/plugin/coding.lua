@@ -28,7 +28,7 @@ require('nvim-ts-autotag').setup()
 
 -- xls-viewer.nvim
 require('xls-viewer').setup({
-  python_cmd = '/opt/homebrew/bin/python3',
+  python_cmd = 'python3',
 })
 
 -- guess-indent.nvim

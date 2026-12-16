@@ -36,6 +36,7 @@ in
 
   # GUI apps from nixpkgs. nix-darwin links them into /Applications/Nix Apps.
   environment.systemPackages = with pkgs; [
+    espanso
     iina
     slack
     stats
@@ -46,8 +47,24 @@ in
     nerd-fonts.victor-mono
   ];
 
-  # Both modules install the app. Configuration files come from darwin/home.nix.
-  # AeroSpace reads ~/.config/aerospace/aerospace.toml because no settings are set here.
-  services.aerospace.enable = true;
-  services.karabiner-elements.enable = true;
+  # The AeroSpace module installs the app and runs it with --config-path. With no settings, the module writes
+  # its own default config to the Nix store, so the repo config was ignored. Read the repo file here instead.
+  # Unlike an out-of-store symlink, a change to aerospace/aerospace.toml needs darwin-rebuild switch.
+  services.aerospace = {
+    enable = true;
+    settings = builtins.fromTOML (builtins.readFile ../../aerospace/aerospace.toml);
+  };
+
+  # Keyboard repeat. Takes effect after logout.
+  system.defaults.NSGlobalDomain = {
+    KeyRepeat = 2;
+    InitialKeyRepeat = 15;
+  };
+
+  system.defaults.finder = {
+    # Show hidden files.
+    AppleShowAllFiles = true;
+    # Hide icons on the desktop.
+    CreateDesktop = false;
+  };
 }

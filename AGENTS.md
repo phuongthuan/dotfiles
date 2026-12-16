@@ -10,7 +10,7 @@ only; the others will always stay in sync.
 Personal dotfiles for macOS development environment. No traditional build/test
 process — this repo is managed via symlinks to `~/.config/` directories.
 
-**Target OS:** macOS (Darwin) | **Package Manager:** Homebrew | **Font:**
+**Target OS:** macOS (Darwin) | **Package Manager:** Nix (nix-darwin + home-manager, see `nix/README.md`) | **Font:**
 VictorMono Nerd Font | **Theme:** Gruvbox Dark (consistent across all tools)
 
 ## Tool Stack
@@ -22,6 +22,7 @@ VictorMono Nerd Font | **Theme:** Gruvbox Dark (consistent across all tools)
 | Multiplexer     | herdr (terminal multiplexer for coding agents)              |
 | Shell           | Zsh + oh-my-zsh + Starship prompt                           |
 | Window Manager  | AeroSpace (i3-like tiling for macOS)                        |
+| Package Manager | Nix (nix-darwin + home-manager, flake in `nix/`)            |
 | Version Manager | mise — Node.js 20.19.4, Ruby 3.1.4, Lua 5.1                 |
 
 ## Commands
@@ -33,8 +34,8 @@ stylua nvim
 # Check Lua formatting without writing
 stylua --check nvim
 
-# Install all Homebrew packages
-brew bundle
+# Apply the Nix configuration (nix/README.md)
+sudo darwin-rebuild switch --flake ~/p/dotfiles/nix#mbp
 
 # Source zsh config
 source ~/.dotfiles/zsh/zshrc
@@ -60,35 +61,20 @@ e.g. `~/.treehouse/eh-mobile-pro-3958c1/2/eh-mobile-pro`. The `<hash>` and
 helpers must match on the pattern rather than an exact path — see
 `_is_mobile_repo`/`_is_frontend_core_repo` in `nvim/plugin/picker.lua`.
 
-## Neovim Version Management (nvimv)
+## Neovim Version Management (Nix)
 
-Neovim versions are managed via [nvimv](https://github.com/jrop/nvimv).
-Tags are stored in `~/.local/share/nvimv/tags/`.
-Launch the stable tag with `nvimv exec stable` (uses default `NVIM_APPNAME=nvim` → `~/.config/nvim`).
+Neovim comes from nixpkgs (`neovim` in `nix/common/home.nix`), so its version is locked in `nix/flake.lock`.
+The config in `nvim/` is linked into `~/.config/nvim` and is not tied to the version.
 
-```bash
-# List installed tags
-nvimv list
-
-# Install a tag (stable or nightly)
-nvimv install stable
-
-# Upgrade an existing tag to the latest release
-nvimv upgrade stable
-
-# Remove a tag
-nvimv remove stable
-
-# Execute nvim with a tag
-nvimv exec stable
-```
-
-**Upgrading Neovim:** run `nvimv upgrade stable`. If `vim.health` reports stale
-`$VIMRUNTIME` files, remove and reinstall the tag:
+**Upgrading Neovim:** nixpkgs updates every package together, so Neovim moves only when nixpkgs is updated.
 
 ```bash
-nvimv remove stable && nvimv install stable
+cd ~/p/dotfiles/nix
+nix flake update nixpkgs
+sudo darwin-rebuild switch --flake ~/p/dotfiles/nix#mbp
 ```
+
+Commit `nix/flake.lock` after the switch. Check the version with `nvim --version`.
 
 ## Neovim Architecture
 
