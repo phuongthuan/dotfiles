@@ -1,0 +1,31 @@
+#!/bin/sh
+# capture-area: select an area of the screen, save it as a PNG, and copy the file path to the clipboard.
+# Bind it to Shift + Command + 4 (Karabiner maps F1 to that key combo).
+#
+# Usage:
+#   capture-area       drag to select an area, or press Esc to cancel
+#
+# Install (once per Mac):
+#   mkdir -p ~/.local/bin
+#   ln -s ~/p/dotfiles/bin/capture-area ~/.local/bin/capture-area
+#   command -v capture-area
+#
+# Notes:
+# - Files go to ~/Pictures/Screenshots, the same folder as the macOS screenshot location in nix/darwin/system.nix.
+# - The clipboard gets only the path, so paste it straight into the Claude Code chat.
+# - Cancelling with Esc creates no file and leaves the clipboard unchanged.
+set -eu
+
+DIR="$HOME/Pictures/Screenshots"
+mkdir -p "$DIR"
+
+FILE="$DIR/Screenshot $(date '+%Y-%m-%d at %H.%M.%S').png"
+
+# -i: interactive selection, -x: no shutter sound.
+screencapture -i -x "$FILE"
+
+# screencapture exits 0 even when the user cancels, so check that a file was written.
+if [ -s "$FILE" ]; then
+  printf '%s' "$FILE" | pbcopy
+  printf '%s\n' "$FILE"
+fi
