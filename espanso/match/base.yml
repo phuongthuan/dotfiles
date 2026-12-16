@@ -1,3 +1,29 @@
 matches:
-  - trigger: ":test"
-    replace: "espanso works"
+  - trigger: ':tpw1'
+    replace: '{{temp_password_1}}'
+    vars:
+      - name: temp_password_1
+        type: shell
+        params:
+          cmd: "/usr/bin/grep -E '^EH_PASSWORD_1=' /Users/thuan/p/eh/.secrets/credentials.env | /usr/bin/cut -d= -f2-"
+  - trigger: ':tpw2'
+    replace: '{{temp_password_2}}'
+    vars:
+      - name: temp_password_2
+        type: shell
+        params:
+          cmd: "/usr/bin/grep -E '^EH_PASSWORD_2=' /Users/thuan/p/eh/.secrets/credentials.env | /usr/bin/cut -d= -f2-"
+  - trigger: ':ehpw'
+    replace: '{{eh_password}}'
+    vars:
+      - name: eh_password
+        type: shell
+        params:
+          cmd: "/usr/bin/grep -E '^EH_GOOGLE_PASSWORD=' /Users/thuan/p/eh/.secrets/credentials.env | /usr/bin/cut -d= -f2-"
+  - trigger: ':ehemail'
+    replace: '{{eh_email}}'
+    vars:
+      - name: eh_email
+        type: shell
+        params:
+          cmd: "/usr/bin/grep -E '^EH_GOOGLE_EMAIL=' /Users/thuan/p/eh/.secrets/credentials.env | /usr/bin/cut -d= -f2-"
