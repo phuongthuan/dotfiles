@@ -47,6 +47,14 @@ mise ls
 mise install
 ```
 
+## Scripts in bin/
+
+Every executable in `bin/` is linked into `~/.local/bin` by Nix, so never create that symlink by hand.
+When you add a script to `bin/`, add its file name to `binScripts` in `nix/darwin/home.nix`.
+Nix cannot read the `bin/` directory in pure evaluation, so the list has to be edited by hand.
+After the edit, the user runs `sudo darwin-rebuild switch --flake ~/p/dotfiles/nix#mbp`.
+If a manual symlink with the same name already exists in `~/.local/bin`, the switch fails, so remove it first.
+
 ## Worktrees (treehouse)
 
 Repos may be checked out as `treehouse` worktrees, not just plain git worktrees.
