@@ -87,6 +87,12 @@ in
       # Claude Code settings (theme, model, and the rtk PreToolUse hook). Edits made by Claude Code write through the link.
       ".claude/settings.json".source = link "claude/settings.json";
 
+      # Agent instructions live in the agents repo. Both names point at the same file.
+      ".claude/CLAUDE.md".source =
+        config.lib.file.mkOutOfStoreSymlink "${home}/p/agents/personal-instructions.md";
+      "AGENTS.md".source =
+        config.lib.file.mkOutOfStoreSymlink "${home}/p/agents/personal-instructions.md";
+
       # herdr agent skill, printed by the herdr binary so it matches the installed version.
       # https://herdr.dev/tui/docs/agent-skill/
       ".claude/skills/herdr/SKILL.md".source = pkgs.runCommand "herdr-agent-skill" { } ''
