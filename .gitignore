@@ -17,3 +17,5 @@ karabiner/automatic_backups/
 **/.serena/cache/
 **/.serena/memories/
 **/.eh-claude-code/
+
+zsh/local.zsh

@@ -1,0 +1,7 @@
+# ~/.config/zsh/local.zsh
+# Copy this file to zsh/local.zsh (same folder) and replace the placeholders with real values.
+# zsh/local.zsh is in .gitignore, so the real values stay out of the repo.
+
+export MAC_MINI_HOST=<mac-mini-lan-ip>        # Local network
+export MAC_MINI_TAILSCALE_HOST=<mac-mini-tailscale-ip> # Tailscale (remote)
+export MPD_PORT=6600

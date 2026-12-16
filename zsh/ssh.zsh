@@ -1,9 +1,8 @@
 # ~/.config/zsh/ssh.zsh
 # SSH utilities for controlling Mac Mini and remote operations
 
-export MAC_MINI_HOST=192.168.50.170        # Local network
-export MAC_MINI_TAILSCALE_HOST=100.93.25.1 # Tailscale (remote)
-export MPD_PORT=6600
+# MAC_MINI_HOST, MAC_MINI_TAILSCALE_HOST and MPD_PORT are set in zsh/local.zsh (not committed).
+# See zsh/local.zsh.example for the variables this file needs.
 
 # =============================================================================
 # File transfer

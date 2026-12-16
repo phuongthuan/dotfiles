@@ -98,19 +98,20 @@ When switching to a USB DAC (e.g. Audioengine A2+ via Micro USB):
 
 ## Remote control from another machine
 
-MPD server runs on Mac Mini at `192.168.50.170:6600`.
+MPD server runs on Mac Mini at `$MAC_MINI_HOST:$MPD_PORT`.
+Both values come from `zsh/local.zsh`, which is not committed (see `zsh/local.zsh.example`).
 Both machines must be on the same WiFi network.
 
 **One-off command:**
 
 ```bash
-MPD_HOST=192.168.50.170 mpc status
+MPD_HOST=$MAC_MINI_HOST mpc status
 ```
 
 **Permanent - add to `~/.zshrc` or `zsh/media.zsh`:**
 
 ```bash
-export MPD_HOST=192.168.50.170
+export MPD_HOST=$MAC_MINI_HOST
 export MPD_PORT=6600
 ```
 
