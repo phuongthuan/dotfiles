@@ -7,7 +7,8 @@ local imap = require('utils').imap
 local mapper = require('utils').mapper
 local icons = require('utils').icons
 
-require('mason').setup()
+-- LSP servers and formatters come from Nix. Mason's bin goes last in PATH so a Nix tool wins if both provide one.
+require('mason').setup({ PATH = 'append' })
 nmap('<leader>ms', '<cmd>Mason<cr>', { desc = 'Open Mason' })
 
 -- Attach LSP to current buffer

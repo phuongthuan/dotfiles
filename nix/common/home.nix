@@ -65,6 +65,13 @@ in
       mpc
       mpd
       mpv
+      # Formatters for conform.nvim (nvim/plugin/format.lua).
+      kulala-fmt
+      prettierd
+      rubocop
+      ruff
+      shfmt
+      stylua
       # Neovim 0.12 with built-in vim.pack. Upgrade with `nix flake update nixpkgs`, then switch.
       neovim
       nixfmt
