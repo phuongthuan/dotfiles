@@ -456,7 +456,6 @@ end, { desc = 'Git (git)' })
 
 nmap('<leader>fl', function()
   local excludes = {
-    'mason/packages/**',
     'harpoon/**',
     'karabiner/automatic_backups/**',
     'codecompanion/**/*.json',

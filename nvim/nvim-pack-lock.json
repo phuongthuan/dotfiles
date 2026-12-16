@@ -67,10 +67,6 @@
       "rev": "ad51fbcfd674efb95a90d3b5f21271859416ea76",
       "src": "https://github.com/mistweaverco/kulala.nvim"
     },
-    "mason.nvim": {
-      "rev": "44d1e90e1f66e077268191e3ee9d2ac97cc18e65",
-      "src": "https://github.com/mason-org/mason.nvim"
-    },
     "mini.ai": {
       "rev": "4511b3481707c1d021485475d34f2ed2a50bf47b",
       "src": "https://github.com/nvim-mini/mini.ai"

@@ -2,7 +2,7 @@
 ---
 --- https://github.com/oxalica/nil
 ---
---- Language server for Nix. Installed by Nix (`nil` in `nix/common/home.nix`), not by Mason.
+--- Language server for Nix. Installed by Nix (`nil` in `nix/common/home.nix`).
 --- Formatting uses `nixfmt`, which is installed by the same Nix config.
 
 ---@type vim.lsp.Config

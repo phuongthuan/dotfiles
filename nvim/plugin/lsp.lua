@@ -1,15 +1,8 @@
-vim.pack.add({
-  'https://github.com/mason-org/mason.nvim',
-})
-
+-- LSP servers and formatters are installed by Nix (nix/common/home.nix), so no installer plugin is needed.
 local nmap = require('utils').nmap
 local imap = require('utils').imap
 local mapper = require('utils').mapper
 local icons = require('utils').icons
-
--- LSP servers and formatters come from Nix. Mason's bin goes last in PATH so a Nix tool wins if both provide one.
-require('mason').setup({ PATH = 'append' })
-nmap('<leader>ms', '<cmd>Mason<cr>', { desc = 'Open Mason' })
 
 -- Attach LSP to current buffer
 vim.api.nvim_create_autocmd('LspAttach', {

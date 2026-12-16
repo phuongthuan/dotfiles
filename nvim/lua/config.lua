@@ -5,9 +5,10 @@ vim.g.maplocalleader = '\\'
 vim.g.have_nerd_font = true
 
 -- Node.js provider configs
-vim.g.node_host_prog = vim.fn.expand('$HOME') .. '/.local/share/mise/installs/node/20.19.4/lib/node_modules/neovim/bin/cli.js'
+vim.g.node_host_prog = vim.fn.expand('$HOME')
+  .. '/.local/share/mise/installs/node/20.19.4/lib/node_modules/neovim/bin/cli.js'
 
--- Add mise shims and custom yarn wrapper to PATH so mason subprocesses can find tools
+-- Add mise shims and the custom yarn wrapper in ~/.local/bin to PATH
 vim.env.PATH = os.getenv('HOME') .. '/.local/share/mise/shims:' .. os.getenv('HOME') .. '/.local/bin:' .. vim.env.PATH
 
 -- Skip providers

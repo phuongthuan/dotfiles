@@ -106,7 +106,7 @@ nvim/
 │   ├── utils.lua             # Shared module: mapper_factory, env vars, icons, colors
 │   └── overseer/template/    # Overseer task templates (yarn, mobile, maestro, etc.)
 ├── plugin/                   # Plugin configs, each file is a domain
-│   ├── lsp.lua               # LSP + mason.nvim setup
+│   ├── lsp.lua               # LSP setup (servers come from Nix)
 │   ├── completion.lua        # Completion engine (blink.cmp)
 │   ├── treesitter.lua        # Treesitter
 │   ├── picker.lua            # File/symbol picker (MiniPick)
@@ -176,7 +176,7 @@ relying on training data, which may be stale. Run
 falling into three patterns:
 
 - **Vim-help only** (most plugins: mini.\*, gitsigns.nvim, neogit,
-  nvim-treesitter, mason.nvim, ...): a single `doc/<name>.txt`. Read directly
+  nvim-treesitter, ...): a single `doc/<name>.txt`. Read directly
   as plain text, or use `:help <topic>` inside Neovim. If it reports "No help
   for...", generate tags first:
   `:helptags ~/.local/share/nvim/site/pack/core/opt/<plugin-name>/doc`
