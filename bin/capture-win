@@ -1,5 +1,5 @@
 #!/bin/sh
-# capture-win: select a window, save it as a PNG, and copy the file path to the clipboard.
+# capture-win: select a window, save it as a JPG, and copy the file path to the clipboard.
 # Bind it to Shift + Command + 5 (Karabiner maps F2 to that key combo).
 #
 # Usage:
@@ -19,10 +19,10 @@ set -eu
 DIR="$HOME/Pictures/Screenshots"
 mkdir -p "$DIR"
 
-FILE="$DIR/Screenshot $(date '+%Y-%m-%d at %H.%M.%S').png"
+FILE="$DIR/Screenshot $(date '+%Y-%m-%d at %H.%M.%S').jpg"
 
-# -i: interactive selection, -W: start in window mode, -x: no shutter sound.
-screencapture -i -W -x "$FILE"
+# -i: interactive selection, -W: start in window mode, -x: no shutter sound, -t jpg: output format.
+screencapture -i -W -x -t jpg "$FILE"
 
 # screencapture exits 0 even when the user cancels, so check that a file was written.
 if [ -s "$FILE" ]; then
