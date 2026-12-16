@@ -5,6 +5,10 @@
     }
   },
   "theme": "dark-ansi",
+  "statusLine": {
+    "type": "command",
+    "command": "$HOME/.claude/statusline.sh"
+  },
   "hooks": {
     "PreToolUse": [
       {

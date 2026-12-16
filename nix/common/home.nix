@@ -87,6 +87,9 @@ in
       # Claude Code settings (theme, model, and the rtk PreToolUse hook). Edits made by Claude Code write through the link.
       ".claude/settings.json".source = link "claude/settings.json";
 
+      # Status line script, referenced by statusLine in claude/settings.json.
+      ".claude/statusline.sh".source = link "claude/statusline.sh";
+
       # Agent instructions live in the agents repo. Both names point at the same file.
       ".claude/CLAUDE.md".source =
         config.lib.file.mkOutOfStoreSymlink "${home}/p/agents/personal-instructions.md";
