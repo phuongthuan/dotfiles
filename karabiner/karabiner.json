@@ -4,14 +4,13 @@
             "complex_modifications": {
                 "rules": [
                     {
-                        "description": "Remap F1 to Screenshot (Shift + Command + 4)",
+                        "description": "Remap F1 to capture-area script",
                         "manipulators": [
                             {
                                 "from": { "key_code": "f1" },
                                 "to": [
                                     {
-                                        "key_code": "4",
-                                        "modifiers": ["left_shift", "left_command"]
+                                        "shell_command": "~/.local/bin/capture-area"
                                     }
                                 ],
                                 "type": "basic"
@@ -19,14 +18,13 @@
                         ]
                     },
                     {
-                        "description": "Remap F2 to Screenshot (Shift + Command + 5)",
+                        "description": "Remap F2 to capture-win script",
                         "manipulators": [
                             {
                                 "from": { "key_code": "f2" },
                                 "to": [
                                     {
-                                        "key_code": "5",
-                                        "modifiers": ["left_shift", "left_command"]
+                                        "shell_command": "~/.local/bin/capture-win"
                                     }
                                 ],
                                 "type": "basic"
