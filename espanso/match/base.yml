@@ -1,0 +1,3 @@
+matches:
+  - trigger: ":test"
+    replace: "espanso works"
