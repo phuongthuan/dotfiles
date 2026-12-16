@@ -1,0 +1,25 @@
+#!/bin/sh
+# Keep the Mac awake with the lid closed, switched manually.
+# Usage: keep-awake on|off|status
+set -eu
+
+case "${1:-status}" in
+  on)
+    if pmset -g batt | head -1 | grep -q "Battery Power"; then
+      echo "warning: running on battery. Lid-closed Mac will not sleep and will drain the battery." >&2
+    fi
+    sudo pmset -a disablesleep 1
+    echo "keep-awake: ON (Mac stays awake with the lid closed)"
+    ;;
+  off)
+    sudo pmset -a disablesleep 0
+    echo "keep-awake: OFF (normal sleep behaviour)"
+    ;;
+  status)
+    pmset -g | grep -i "sleepdisabled" || echo "keep-awake: OFF (SleepDisabled not set)"
+    ;;
+  *)
+    echo "usage: $(basename "$0") on|off|status" >&2
+    exit 2
+    ;;
+esac

@@ -195,6 +195,10 @@ falling into three patterns:
 - Cursor stays centered after `n`/`N` search jumps (`nzzzv`/`Nzzzv`)
 - `.env` / `.env.*` files are auto-detected as filetype `sh`
 
+## Git
+
+- After every commit in this repo, push the branch to `origin` right away.
+
 ## Code Style
 
 - **Lua:** 2-space indent, 120-col width, single quotes, always use parentheses
