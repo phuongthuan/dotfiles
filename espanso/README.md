@@ -5,7 +5,7 @@ nix-darwin installs Espanso (`nix/darwin/system.nix`), and Home Manager links th
 
 ## Layout
 
-- `config/default.yml`: global settings. It is `{}`, so Espanso uses its defaults.
+- `config/default.yml`: global settings. Options not set in this file use Espanso's defaults.
 - `match/base.yml`: triggers and their replacements.
 
 Both files are linked into `~/Library/Application Support/espanso/`.
@@ -42,13 +42,13 @@ A trigger that needs a secret reads one key from the EH credentials file when th
 
 ```yaml
 matches:
-  - trigger: ':pw1'
-    replace: '{{password}}'
+  - trigger: ':secret'
+    replace: '{{value}}'
     vars:
-      - name: password
+      - name: value
         type: shell
         params:
-          cmd: "/usr/bin/grep -E '^EH_PASSWORD_1=' /Users/thuan/p/eh/.secrets/credentials.env | /usr/bin/cut -d= -f2-"
+          cmd: "/usr/bin/grep -E '^KEY_NAME=' /Users/thuan/p/eh/.secrets/credentials.env | /usr/bin/cut -d= -f2-"
 ```
 
 Rules for these commands:
