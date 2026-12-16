@@ -6,6 +6,20 @@
 }:
 let
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/${path}";
+
+  # Every script in bin/ is linked into ~/.local/bin. Add a name here when you add a script to bin/.
+  # The list is explicit because pure flake evaluation cannot read the bin/ directory.
+  binScripts = [
+    "capture-area"
+    "capture-win"
+    "keep-awake"
+  ];
+  binLinks = lib.listToAttrs (
+    map (name: {
+      name = ".local/bin/${name}";
+      value.source = link "bin/${name}";
+    }) binScripts
+  );
 in
 {
   # macOS saves screenshots to a folder that must exist (system.defaults.screencapture.location).
@@ -14,13 +28,9 @@ in
   '';
 
   # User files that only make sense on macOS.
-  home.file = {
+  home.file = binLinks // {
     ".config/aerospace".source = link "aerospace";
     ".config/karabiner".source = link "karabiner";
-
-    # Screenshot scripts bound to F1 and F2 in karabiner. ~/.local/bin stays a real directory.
-    ".local/bin/capture-area".source = link "bin/capture-area";
-    ".local/bin/capture-win".source = link "bin/capture-win";
 
     # Only the config file is linked. The directory also holds the MPD database and playlists.
     # The output is macOS CoreAudio, so this config does not carry over to Linux.
