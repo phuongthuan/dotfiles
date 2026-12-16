@@ -52,7 +52,7 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 automatically-unhide-macos-hidden-apps = false
 
 [[on-window-detected]]
-if.app-name-regex-substring = 'Simulator'
+if.app-name-regex-substring = 'Device Hub'
 run = 'layout tiling'
 
 [[on-window-detected]]
