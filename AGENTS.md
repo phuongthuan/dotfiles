@@ -22,6 +22,7 @@ VictorMono Nerd Font | **Theme:** Gruvbox Dark (consistent across all tools)
 | Multiplexer     | herdr (terminal multiplexer for coding agents)              |
 | Shell           | Zsh + oh-my-zsh + Starship prompt                           |
 | Window Manager  | AeroSpace (i3-like tiling for macOS)                        |
+| Package Manager | Nix (nix-darwin + home-manager, flake in `nix/`)            |
 | Version Manager | mise — Node.js 20.19.4, Ruby 3.1.4, Lua 5.1                 |
 
 ## Commands
