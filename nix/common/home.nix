@@ -10,6 +10,29 @@
 let
   # Out-of-store symlinks point at the live repo, so edits apply without a rebuild.
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfilesDir}/${path}";
+
+  # EH repos under ~/p/eh that get a personal CLAUDE.local.md. The file lives in the agents repo
+  # at eh/<repo>/CLAUDE.local.md. Add a repo here and create that file together.
+  ehRepos = [
+    "auth"
+    "eh-armada-docs"
+    "eh-mobile-pro"
+    "employment-hero"
+    "feature-flag-api"
+    "frontend-core"
+    "grpc_proto"
+    "kafka_proto"
+    "keypay-dev"
+    "notification-gateway-service"
+  ];
+  ehLocalClaude = lib.listToAttrs (
+    map (
+      repo:
+      lib.nameValuePair "p/eh/${repo}/CLAUDE.local.md" {
+        source = config.lib.file.mkOutOfStoreSymlink "${home}/p/agents/eh/${repo}/CLAUDE.local.md";
+      }
+    ) ehRepos
+  );
 in
 {
   # Shared user files. macOS-only files live in darwin/.
@@ -76,6 +99,10 @@ in
       ".gitignore".source = link ".gitignore";
       ".tool-versions".source = link ".tool-versions";
 
+      # Global git ignore (git reads it from $XDG_CONFIG_HOME/git/ignore when core.excludesFile is unset).
+      # Keeps the per-repo CLAUDE.local.md files out of every EH repo's git status.
+      ".config/git/ignore".source = link "git/ignore";
+
       ".config/zsh".source = link "zsh";
       ".config/nvim".source = link "nvim";
       ".config/ghostty".source = link "ghostty";
@@ -104,7 +131,9 @@ in
       ".claude/skills/herdr/SKILL.md".source = pkgs.runCommand "herdr-agent-skill" { } ''
         ${pkgs.herdr}/bin/herdr --skill > $out
       '';
-    };
+    }
+    # Personal CLAUDE.local.md per EH repo, symlinked from the agents repo.
+    // ehLocalClaude;
   };
 
   # ~/.claude/skills stays a real directory: other tools write into it (aikido-device-protection, synced).
