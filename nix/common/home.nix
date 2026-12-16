@@ -51,6 +51,7 @@ in
       # Python with openpyxl, used by the xls-viewer.nvim plugin (python_cmd = 'python3').
       (python3.withPackages (ps: [ ps.openpyxl ]))
       ripgrep
+      rtk
       ruby-lsp
       starship
       tealdeer
@@ -82,6 +83,9 @@ in
 
       # Link only config files. These directories also hold runtime state (sockets, logs, database).
       ".config/herdr/config.toml".source = link "herdr/config.toml";
+
+      # Claude Code settings (theme, model, and the rtk PreToolUse hook). Edits made by Claude Code write through the link.
+      ".claude/settings.json".source = link "claude/settings.json";
 
       # herdr agent skill, printed by the herdr binary so it matches the installed version.
       # https://herdr.dev/tui/docs/agent-skill/
