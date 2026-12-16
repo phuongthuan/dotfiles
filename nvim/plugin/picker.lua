@@ -606,11 +606,11 @@ nmap('<leader>fai', function()
   })
 end, { desc = '~/p/ai (fd)' })
 
-nmap('<leader>fS', function()
+nmap('<leader>fa', function()
   MiniPick.builtin.files({ tool = 'fd' }, {
-    source = { name = 'Agent Skills (fd)', cwd = env.AGENT_SKILLS },
+    source = { name = 'Agents Repo (fd)', cwd = env.AGENTS_DIR },
   })
-end, { desc = 'Agent Skills (fd)' })
+end, { desc = 'Agents Repo (fd)' })
 
 nmap('<leader>sn', function()
   MiniPick.builtin.grep_live(nil, {
@@ -624,7 +624,7 @@ nmap('<leader>fp', function()
   })
 end, { desc = 'Pictures (fd)' })
 
-nmap('<leader>fc', function()
+nmap('<leader>fs', function()
   find_files({ tool = 'fd', excludes = { '.DS_Store', '*.mov', '*.mp4' } }, {
     source = {
       name = 'Screenshots (fd)',
@@ -655,12 +655,12 @@ nmap('<leader>ff', function()
   MiniExtra.pickers.visit_paths(nil, { source = { name = ' Frecently accessed files' } })
 end, { desc = 'Frecently Accessed' })
 
-nmap('<leader>fcl', function()
+nmap('<leader>fc', function()
   local excludes = {
     'plugins/cache/',
     'cache/',
     '**/eh-claude-code/**',
   }
 
-  find_files({ tool = 'fd', excludes = excludes }, { source = { name = ' Claude (fd)', cwd = '~/.claude/' } })
+  find_files({ tool = 'fd', excludes = excludes }, { source = { name = ' Claude (fd)', cwd = env.CLAUDE_DIR } })
 end, { desc = '.claude (fd)' })
