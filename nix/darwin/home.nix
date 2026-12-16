@@ -18,6 +18,10 @@ in
     ".config/aerospace".source = link "aerospace";
     ".config/karabiner".source = link "karabiner";
 
+    # Screenshot scripts bound to F1 and F2 in karabiner. ~/.local/bin stays a real directory.
+    ".local/bin/capture-area".source = link "bin/capture-area";
+    ".local/bin/capture-win".source = link "bin/capture-win";
+
     # Only the config file is linked. The directory also holds the MPD database and playlists.
     # The output is macOS CoreAudio, so this config does not carry over to Linux.
     ".config/mpd/mpd.conf".source = link "mpd/mpd.conf";
