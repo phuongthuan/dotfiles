@@ -143,4 +143,5 @@ vim.lsp.enable({
   'bashls',
   'yamlls',
   'basedpyright',
+  'nil_ls',
 })

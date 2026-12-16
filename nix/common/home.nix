@@ -59,6 +59,8 @@ in
       libyaml
       lua-language-server
       macmon
+      # Nix language server (nvim/lsp/nil_ls.lua).
+      nil
       mise
       mpc
       mpd

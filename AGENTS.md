@@ -121,7 +121,7 @@ nvim/
 │   ├── colorscheme.lua       # Colorscheme
 │   └── folding.lua           # Folding
 ├── lsp/                      # Per-language LSP configs (loaded by plugin/lsp.lua)
-│   └── *.lua                 # basedpyright, bashls, lua_ls, ruby_lsp, ts_ls, yamlls
+│   └── *.lua                 # basedpyright, bashls, lua_ls, nil_ls, ruby_lsp, ts_ls, yamlls
 ├── extras/                   # Optional plugins (e.g. ai.lua for copilot/codecompanion)
 └── .stylua.toml               # Formatter: 120 cols, 2-space indent, single quotes
 ```
@@ -225,7 +225,7 @@ aqua:       #8ec07c   red:        #cc241d   yellow:  #fabd2f
 
 ## Reference Files
 
-- LSP configs: `nvim/lsp/*.lua` (basedpyright, bashls, lua_ls, ruby_lsp, ts_ls,
+- LSP configs: `nvim/lsp/*.lua` (basedpyright, bashls, lua_ls, nil_ls, ruby_lsp, ts_ls,
   yamlls)
 - Snippets (VS Code format): `snippets/` — lua, typescript, shell, html, json,
   markdown, package
