@@ -3,11 +3,7 @@
 ## Requirements
 
 - Ghostty terminal (supports Kitty graphics protocol)
-- ImageMagick
-
-```bash
-brew install imagemagick
-```
+- ImageMagick, installed by Nix (`imagemagick` in `nix/common/home.nix`). Do not install it with Homebrew.
 
 ## Plugin file
 
@@ -75,4 +71,14 @@ Open a markdown file containing an image link:
 ![test](https://url-to-image.png)
 ```
 
-Image should render inline. Run `:checkhealth image` to confirm the backend is working.
+Image should render inline.
+
+`:checkhealth image` does not work with the pinned image.nvim version. It reports `No healthcheck found for "image" plugin`, because the plugin has no health module.
+
+To check the setup, run this inside Neovim:
+
+```
+:lua require('image').create_report()
+```
+
+The report should show `Active Processor: magick_cli` with `ImageMagick CLI Available: true`, and `Active Backend: kitty`. The report does not prove that images render. Only the inline image check in Ghostty does that.
