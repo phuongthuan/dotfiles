@@ -59,6 +59,7 @@ in
       libyaml
       lua-language-server
       macmon
+      mermaid-cli
       # Nix language server (nvim/lsp/nil_ls.lua).
       nil
       mise
