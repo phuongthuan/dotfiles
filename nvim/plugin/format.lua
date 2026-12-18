@@ -111,6 +111,7 @@ require('conform').setup({
     zsh = { 'shfmt' },
     ruby = { 'rubocop' },
     http = { 'kulala' },
+    nix = { 'nixfmt' },
     javascript = formatter,
     typescript = formatter,
     typescriptreact = formatter,
@@ -128,6 +129,10 @@ require('conform').setup({
     },
     shfmt = {
       prepend_args = { '-i', '2' },
+    },
+    nixfmt = {
+      -- Bare `nixfmt` reading stdin is deprecated, so pass '-' explicitly.
+      args = { '-' },
     },
     kulala = {
       command = 'kulala-fmt',
