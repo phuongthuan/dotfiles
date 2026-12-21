@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Back up Claude Code memories and prompt history to Google Drive through an rclone crypt remote.
+# Lines that mention secret keywords are dropped from history, and the run aborts if a token-shaped
+# string is still present before upload. Set CLAUDE_BACKUP_DRY_RUN=1 to stage without uploading.
+set -euo pipefail
+
+SRC="$HOME/.claude"
+STAGE="$HOME/Library/Caches/claude-backup"
+REMOTE="${CLAUDE_BACKUP_REMOTE:-claude-crypt:}"
+SECRET_KEYWORDS='(password|passwd|secret|api[_-]?key|access[_-]?token|bearer)'
+TOKEN_PATTERN='ghp_[A-Za-z0-9]{20,}|github_pat_|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-|eyJ[A-Za-z0-9_-]{15,}'
+
+log() {
+  printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"
+}
+
+if [[ -z "${CLAUDE_BACKUP_DRY_RUN:-}" ]]; then
+  if ! rclone listremotes | grep -qx "${REMOTE%%:*}:"; then
+    log "ABORT: rclone remote '${REMOTE%%:*}' is not configured. Run: rclone config"
+    exit 1
+  fi
+fi
+
+rm -rf "$STAGE"
+mkdir -p "$STAGE/memory"
+
+# 1. Memories: every projects/<project>/memory folder, flattened into one folder.
+while IFS= read -r file; do
+  project=$(basename "$(dirname "$(dirname "$file")")")
+  cp "$file" "$STAGE/memory/${project}__$(basename "$file")"
+done < <(find "$SRC/projects" -path '*/memory/*' -type f 2>/dev/null)
+
+# 2. Prompt history without lines that mention secret keywords.
+if [[ -f "$SRC/history.jsonl" ]]; then
+  grep -viE "$SECRET_KEYWORDS" "$SRC/history.jsonl" >"$STAGE/history.jsonl" || true
+fi
+
+# 3. Gate: refuse to upload if a token-shaped string survived.
+if grep -rqE "$TOKEN_PATTERN" "$STAGE"; then
+  log "ABORT: token-shaped string found in staged files. Nothing uploaded."
+  grep -rlE "$TOKEN_PATTERN" "$STAGE" || true
+  exit 1
+fi
+
+files=$(find "$STAGE" -type f | wc -l | tr -d ' ')
+log "Staged $files files from $SRC"
+
+# 4. Upload. copy never deletes remote files, so a missing local file keeps its last backup.
+if [[ -n "${CLAUDE_BACKUP_DRY_RUN:-}" ]]; then
+  log "DRY RUN: skipped upload. Staged copy at $STAGE"
+  exit 0
+fi
+
+rclone copy "$STAGE" "$REMOTE" --log-level INFO
+log "Uploaded $files files to $REMOTE"
