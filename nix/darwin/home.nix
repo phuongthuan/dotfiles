@@ -29,8 +29,8 @@ in
     run mkdir -p "$HOME/Pictures/Screenshots"
   '';
 
-  # Daily upload of Claude Code memories and prompt history to Google Drive (bin/claude-backup-drive).
-  # launchd agents get a minimal PATH, so rclone comes from the Nix store and the rest from /usr/bin.
+  # Daily encrypted backup of Claude Code memories and prompt history to Google Drive for Desktop
+  # (bin/claude-backup-drive). launchd agents get a minimal PATH, so age comes from the Nix store.
   launchd.agents.claude-backup-drive = {
     enable = true;
     config = {
@@ -41,7 +41,7 @@ in
           Minute = 0;
         }
       ];
-      EnvironmentVariables.PATH = "${pkgs.rclone}/bin:/usr/bin:/bin";
+      EnvironmentVariables.PATH = "${pkgs.age}/bin:/usr/bin:/bin";
       StandardOutPath = "${config.home.homeDirectory}/Library/Logs/claude-backup-drive.log";
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/claude-backup-drive.log";
     };

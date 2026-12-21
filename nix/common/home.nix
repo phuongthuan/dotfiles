@@ -78,8 +78,8 @@ in
       nixfmt
       # Python with openpyxl, used by the xls-viewer.nvim plugin (python_cmd = 'python3').
       (python3.withPackages (ps: [ ps.openpyxl ]))
-      # Google Drive sync for bin/claude-backup-drive. Set up once with `rclone config`.
-      rclone
+      # Encrypts the Claude Code backup before it is copied to Google Drive (bin/claude-backup-drive).
+      age
       ripgrep
       rtk
       ruby-lsp
