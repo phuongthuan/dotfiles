@@ -59,6 +59,8 @@ in
       libyaml
       lua-language-server
       macmon
+      # Mobile UI test runner for eh-mobile-pro (`maestro test`). Bundles its own JDK, no JAVA_HOME needed.
+      maestro
       mermaid-cli
       # Nix language server (nvim/lsp/nil_ls.lua).
       nil
