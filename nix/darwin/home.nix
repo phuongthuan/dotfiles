@@ -37,7 +37,11 @@ in
       ProgramArguments = [ "${config.home.homeDirectory}/.local/bin/claude-backup-drive" ];
       StartCalendarInterval = [
         {
-          Hour = 9;
+          Hour = 12;
+          Minute = 0;
+        }
+        {
+          Hour = 18;
           Minute = 0;
         }
       ];
