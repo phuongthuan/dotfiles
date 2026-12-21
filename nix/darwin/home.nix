@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   dotfilesDir,
   ...
 }:
@@ -28,33 +27,6 @@ in
   home.activation.createScreenshotsDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run mkdir -p "$HOME/Pictures/Screenshots"
   '';
-
-  # Daily encrypted backup of Claude Code memories and prompt history to Google Drive for Desktop
-  # (bin/claude-backup-drive). launchd agents get a minimal PATH, so age comes from the Nix store.
-  launchd.agents.claude-backup-drive = {
-    enable = true;
-    config = {
-      # Start bash directly. macOS checks Full Disk Access for the launched program, and a script
-      # started through its shebang is not covered by the grant given to /bin/bash.
-      ProgramArguments = [
-        "/bin/bash"
-        "${config.home.homeDirectory}/.local/bin/claude-backup-drive"
-      ];
-      StartCalendarInterval = [
-        {
-          Hour = 12;
-          Minute = 0;
-        }
-        {
-          Hour = 18;
-          Minute = 0;
-        }
-      ];
-      EnvironmentVariables.PATH = "${pkgs.age}/bin:/usr/bin:/bin";
-      StandardOutPath = "${config.home.homeDirectory}/Library/Logs/claude-backup-drive.log";
-      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/claude-backup-drive.log";
-    };
-  };
 
   # User files that only make sense on macOS.
   home.file = binLinks // {
