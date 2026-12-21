@@ -28,8 +28,14 @@ export PATH=$PATH:$HOME/.local/bin
 # opencode
 export PATH=$HOME/.opencode/bin:$PATH
 
-# java JDK
-export JAVA_HOME="/Library/Java/JavaVirtualMachines/zulu-17.jdk/Contents/Home"
+# java JDK: resolve the installed JDK 17 instead of hardcoding a vendor path.
+# Unset when no JDK 17 is installed, so tools that need JAVA_HOME fail clearly rather than on a stale path.
+if _jdk17=$(/usr/libexec/java_home -v 17 2>/dev/null); then
+  export JAVA_HOME="$_jdk17"
+else
+  unset JAVA_HOME
+fi
+unset _jdk17
 
 # android SDK
 export ANDROID_SDK_ROOT="$HOME/Library/Android/sdk"
