@@ -34,7 +34,12 @@ in
   launchd.agents.claude-backup-drive = {
     enable = true;
     config = {
-      ProgramArguments = [ "${config.home.homeDirectory}/.local/bin/claude-backup-drive" ];
+      # Start bash directly. macOS checks Full Disk Access for the launched program, and a script
+      # started through its shebang is not covered by the grant given to /bin/bash.
+      ProgramArguments = [
+        "/bin/bash"
+        "${config.home.homeDirectory}/.local/bin/claude-backup-drive"
+      ];
       StartCalendarInterval = [
         {
           Hour = 12;
