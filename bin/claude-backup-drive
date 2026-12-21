@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Back up Claude Code memories and prompt history to Google Drive for Desktop, encrypted with age.
+# Back up Claude Code memories and prompt history, encrypted with age, into ~/Documents/claude-backup.
+# Drive for Desktop syncs ~/Documents to Google Drive under Computers, so the archive lands there too.
 # Lines that mention secret keywords are dropped from history, and the run aborts if a token-shaped
 # string is still present. Only the public recipient key is used here. The private key stays in Keeper
-# and in ~/.config/claude-backup/age-key.txt. Set CLAUDE_BACKUP_DRY_RUN=1 to encrypt without copying to Drive.
+# and in ~/.config/claude-backup/age-key.txt.
 set -euo pipefail
 
 SRC="$HOME/.claude"
 STAGE="$HOME/Library/Caches/claude-backup"
-OUT_DIR="$HOME/Library/Caches/claude-backup-out"
+OUT_DIR="$HOME/Documents/claude-backup"
 RECIPIENT="$HOME/.config/claude-backup/age-recipient.txt"
 ARCHIVE_NAME="claude-backup.tar.gz.age"
 SECRET_KEYWORDS='(password|passwd|secret|api[_-]?key|access[_-]?token|bearer)'
@@ -22,14 +23,7 @@ if [[ ! -f "$RECIPIENT" ]]; then
   exit 1
 fi
 
-# Google Drive for Desktop mounts My Drive under an account-specific folder. Pick the first one.
-DRIVE_ROOT=$(ls -d "$HOME"/Library/CloudStorage/GoogleDrive-*/"My Drive" 2>/dev/null | head -1 || true)
-if [[ -z "${CLAUDE_BACKUP_DRY_RUN:-}" && -z "$DRIVE_ROOT" ]]; then
-  log "ABORT: Google Drive for Desktop is not mounted under ~/Library/CloudStorage."
-  exit 1
-fi
-
-rm -rf "$STAGE" "$OUT_DIR"
+rm -rf "$STAGE"
 mkdir -p "$STAGE/memory" "$OUT_DIR"
 
 # 1. Memories: every projects/<project>/memory folder, flattened into one folder.
@@ -45,7 +39,7 @@ fi
 
 # 3. Gate: refuse to continue if a token-shaped string survived.
 if grep -rqE "$TOKEN_PATTERN" "$STAGE"; then
-  log "ABORT: token-shaped string found in staged files. Nothing uploaded."
+  log "ABORT: token-shaped string found in staged files. Nothing written."
   grep -rlE "$TOKEN_PATTERN" "$STAGE" || true
   exit 1
 fi
@@ -53,22 +47,7 @@ fi
 files=$(find "$STAGE" -type f | wc -l | tr -d ' ')
 log "Staged $files files from $SRC"
 
-# 4. Pack and encrypt. The archive is written outside STAGE so tar never reads its own output.
+# 4. Pack and encrypt in place. The archive is overwritten, not deleted first, so Drive keeps prior versions.
 OUT="$OUT_DIR/$ARCHIVE_NAME"
 tar -C "$STAGE" -czf - . | age -R "$RECIPIENT" -o "$OUT"
-log "Encrypted archive: $(wc -c <"$OUT" | tr -d ' ') bytes"
-
-if [[ -n "${CLAUDE_BACKUP_DRY_RUN:-}" ]]; then
-  log "DRY RUN: skipped copy to Drive. Encrypted archive at $OUT"
-  exit 0
-fi
-
-# 5. Copy to Drive. Drive keeps prior versions, so each run replaces the single archive in place.
-DEST="$DRIVE_ROOT/claude-backup"
-mkdir -p "$DEST"
-cp "$OUT" "$DEST/$ARCHIVE_NAME"
-if ! cmp -s "$OUT" "$DEST/$ARCHIVE_NAME"; then
-  log "ABORT: copy to Drive does not match the local archive."
-  exit 1
-fi
-log "Copied $ARCHIVE_NAME to $DEST"
+log "Wrote $OUT ($(wc -c <"$OUT" | tr -d ' ') bytes)"
