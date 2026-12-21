@@ -14,10 +14,8 @@ in
 {
   # Determinate Nix manages the Nix daemon, so nix-darwin must not touch it.
   nix.enable = false;
-
   nixpkgs.hostPlatform = "aarch64-darwin";
-  # Slack is unfree.
-  nixpkgs.config.allowUnfree = true;
+  nixpkgs.config.allowUnfree = true; # Slack is unfree.
 
   # Default state version of the current nix-darwin release (valid range 1-7).
   system.stateVersion = 7;
@@ -55,19 +53,29 @@ in
     settings = builtins.fromTOML (builtins.readFile ../../aerospace/aerospace.toml);
   };
 
-  # Keyboard repeat. Takes effect after logout.
-  system.defaults.NSGlobalDomain = {
-    KeyRepeat = 2;
-    InitialKeyRepeat = 15;
-  };
+  system.defaults = {
+    # Keyboard repeat. Takes effect after logout.
+    NSGlobalDomain = {
+      AppleInterfaceStyle = "Dark";
+      KeyRepeat = 2;
+      InitialKeyRepeat = 15;
+    };
 
-  system.defaults.finder = {
-    # Show hidden files.
-    AppleShowAllFiles = true;
-    # Hide icons on the desktop.
-    CreateDesktop = false;
-  };
+    finder = {
+      FXPreferredViewStyle = "clmv"; # Column view. "Nlsv" is list, "icnv" icons, "Flwv" gallery.
+      AppleShowAllFiles = true; # Show hidden files.
+      CreateDesktop = false; # Hide icons on the desktop.
+    };
 
-  # Screenshots are saved here. darwin/home.nix creates the folder.
-  system.defaults.screencapture.location = "${home}/Pictures/Screenshots";
+    # Screenshots are saved here. darwin/home.nix creates the folder.
+    screencapture.location = "${home}/Pictures/Screenshots";
+    trackpad = {
+      Clicking = true;
+      # System Settings > Accessibility > Pointer Control > Trackpad Options > "Use trackpad for dragging",
+      # with "Dragging style" set to "Three Finger Drag".
+      Dragging = true;
+      TrackpadThreeFingerDrag = true; # Drag windows and items with three fingers.
+    };
+    dock.autohide = true;
+  };
 }
