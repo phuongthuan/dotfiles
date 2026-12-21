@@ -25,6 +25,9 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 # herocli
 export PATH=$PATH:$HOME/.local/bin
 
+# maestro CLI, installed by hand into ~/.maestro (not Nix) to track the latest release
+export PATH=$PATH:$HOME/.maestro/bin
+
 # opencode
 export PATH=$HOME/.opencode/bin:$PATH
 
