@@ -130,9 +130,6 @@ in
       "AGENTS.md".source =
         config.lib.file.mkOutOfStoreSymlink "${home}/p/agents/personal-instructions.md";
 
-      # Armada guide, imported by the agent instructions. Lives in the agents repo.
-      ".claude/armada.md".source = config.lib.file.mkOutOfStoreSymlink "${home}/p/agents/armada.md";
-
       # Personal slash commands live in the agents repo, available in every project.
       ".claude/commands".source = config.lib.file.mkOutOfStoreSymlink "${home}/p/agents/commands";
 
