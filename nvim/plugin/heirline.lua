@@ -611,6 +611,21 @@ local function statusline()
     hl = { fg = colors.purple },
   }
 
+  local Mtime = {
+    condition = function()
+      return vim.bo.buftype == '' and vim.api.nvim_buf_get_name(0) ~= ''
+    end,
+    update = { 'BufEnter', 'BufWritePost', 'FileChangedShellPost' },
+    provider = function()
+      local mtime = vim.fn.getftime(vim.api.nvim_buf_get_name(0))
+      if mtime < 0 then
+        return ''
+      end
+      return vim.fn.strftime('%Y-%m-%d %H:%M', mtime) .. ' '
+    end,
+    hl = { fg = colors.gray },
+  }
+
   local Ruler = {
     condition = function(self)
       return not conditions.buffer_matches({
@@ -759,6 +774,7 @@ local function statusline()
       { provider = '%=' },
       LSP,
       FileType,
+      Mtime,
       Ruler,
     },
   }
