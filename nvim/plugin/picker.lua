@@ -223,6 +223,7 @@ end
 local _mobile_repo_globs = { '!ContractPdfPreview', '!*.cjs', '!coverage/' }
 local _excluded_glob_test_files = { '!*.spec.js', '!*.test.js' }
 local _mobile_repo_excludes = {
+  '.git/',
   'ContractPdfPreview/',
   '*.cjs',
   'coverage/',
@@ -233,6 +234,7 @@ local _mobile_repo_excludes = {
   'ios/**/*.xcassets*/*',
 }
 local _frontend_core_repo_excludes = {
+  '.git/',
   '**/lib/bs/src/**',
   'node_modules/',
   'dist/',
@@ -310,7 +312,8 @@ local nvim_globs = {
 
 nmap('<leader>,', function()
   local excludes = nil
-  local command_opts = (_is_mobile_repo() or _is_frontend_core_repo()) and {} or { '--no-ignore' }
+  -- '--type=l' keeps symlinks: the per-repo CLAUDE.local.md files are symlinks made by nix.
+  local command_opts = (_is_mobile_repo() or _is_frontend_core_repo()) and {} or { '--no-ignore', '--type=l' }
 
   if _is_mobile_repo() then
     excludes = vim.list_extend(vim.list_extend({}, _mobile_repo_excludes), _excluded_fd_test_files)
