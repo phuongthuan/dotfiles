@@ -12,7 +12,7 @@ let
   binScripts = [
     "capture-area"
     "capture-win"
-    "claude-backup-drive"
+    "mac-backup-drive"
     "keep-awake"
   ];
   binLinks = lib.listToAttrs (

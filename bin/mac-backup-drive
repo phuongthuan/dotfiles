@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# Back up Mac data to Google Drive. Drive for Desktop syncs ~/Documents/mac-backup to Computers.
+#
+# Sources, set in the config below:
+#   - Claude Code memories and prompt history: packed and encrypted with age. History lines that mention secret
+#     keywords are removed.
+#   - Git repos: the files git reports (tracked, plus new files that are not ignored) mirrored as plain files.
+#     .git and ignored files such as zsh/secret.zsh are never copied.
+#   - Plain folders and files: mirrored as plain files. Add only data that is fine to store unencrypted on Drive.
+#
+# Every source is staged first. If any staged file holds a token-shaped string, the run stops before writing.
+# Only the public age recipient is used here. The private key stays in Keeper and in
+# ~/.config/claude-backup/age-key.txt.
+set -euo pipefail
+
+# ----- config: edit these lists to change what is backed up -----
+DEST_ROOT="$HOME/Documents/mac-backup"
+RECIPIENT="$HOME/.config/claude-backup/age-recipient.txt"
+CLAUDE_HOME="$HOME/.claude"
+GIT_REPOS=(
+  "$HOME/p/dotfiles"
+  "$HOME/p/agents"
+)
+PLAIN_FOLDERS=()
+PLAIN_FILES=()
+SECRET_KEYWORDS='(password|passwd|secret|api[_-]?key|access[_-]?token|bearer)'
+TOKEN_PATTERN='ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-|eyJ[A-Za-z0-9_-]{15,}'
+
+log() {
+  printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"
+}
+
+if [[ ! -f "$RECIPIENT" ]]; then
+  log "ABORT: missing $RECIPIENT. Create it with age-keygen -y."
+  exit 1
+fi
+
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+mkdir -p "$WORK/claude" "$WORK/git" "$WORK/folders" "$WORK/files"
+
+# ----- 1. Stage every source in $WORK. Nothing is written to DEST_ROOT yet. -----
+
+stage_claude() {
+  mkdir -p "$WORK/claude/memory"
+  while IFS= read -r file; do
+    local project
+    project=$(basename "$(dirname "$(dirname "$file")")")
+    cp "$file" "$WORK/claude/memory/${project}__$(basename "$file")"
+  done < <(find "$CLAUDE_HOME/projects" -path '*/memory/*' -type f 2>/dev/null)
+  # Drop history lines that mention a secret keyword or contain a token-shaped string.
+  if [[ -f "$CLAUDE_HOME/history.jsonl" ]]; then
+    grep -viE "($SECRET_KEYWORDS)|($TOKEN_PATTERN)" "$CLAUDE_HOME/history.jsonl" >"$WORK/claude/history.jsonl" || true
+  fi
+}
+
+stage_git() {
+  local repo="$1"
+  local stage="$WORK/git/$(basename "$repo")"
+  mkdir -p "$stage"
+  git -C "$repo" ls-files -z -co --exclude-standard | while IFS= read -r -d '' f; do
+    [[ -f "$repo/$f" ]] || continue
+    mkdir -p "$stage/$(dirname "$f")"
+    cp -p "$repo/$f" "$stage/$f"
+  done
+}
+
+stage_folder() {
+  local src="$1"
+  local stage="$WORK/folders/$(basename "$src")"
+  mkdir -p "$stage"
+  rsync -a --exclude '.git' --exclude '.DS_Store' "$src"/ "$stage"/
+}
+
+stage_file() {
+  cp -p "$1" "$WORK/files/"
+}
+
+stage_claude
+if ((${#GIT_REPOS[@]})); then
+  for repo in "${GIT_REPOS[@]}"; do
+    stage_git "$repo"
+  done
+fi
+if ((${#PLAIN_FOLDERS[@]})); then
+  for folder in "${PLAIN_FOLDERS[@]}"; do
+    stage_folder "$folder"
+  done
+fi
+if ((${#PLAIN_FILES[@]})); then
+  for file in "${PLAIN_FILES[@]}"; do
+    stage_file "$file"
+  done
+fi
+
+# ----- 2. Gate: stop before writing if any staged file holds a token-shaped string. -----
+if grep -rqE "$TOKEN_PATTERN" "$WORK"; then
+  log "ABORT: token-shaped string found in staged data. Nothing written."
+  grep -rlE "$TOKEN_PATTERN" "$WORK" | sed "s|$WORK/||" || true
+  exit 1
+fi
+
+# ----- 3. Write. Claude data is encrypted; the other sources are mirrored as plain files. -----
+mkdir -p "$DEST_ROOT/claude"
+tar -C "$WORK/claude" -czf - . | age -R "$RECIPIENT" -o "$DEST_ROOT/claude/claude-backup.tar.gz.age"
+log "Wrote $DEST_ROOT/claude/claude-backup.tar.gz.age"
+
+for group in git folders files; do
+  mkdir -p "$DEST_ROOT/$group"
+  # rsync writes only changed files and removes files that are no longer in the source.
+  rsync -a --delete "$WORK/$group/" "$DEST_ROOT/$group/"
+  log "Mirrored $group: $(find "$DEST_ROOT/$group" -type f | wc -l | tr -d ' ') files"
+done

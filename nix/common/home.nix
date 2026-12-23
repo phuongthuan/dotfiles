@@ -66,6 +66,8 @@ in
       mpc
       mpd
       mpv
+      # oathtool: check TOTP codes against an MFA secret before storing it.
+      oath-toolkit
       # Formatters for conform.nvim (nvim/plugin/format.lua).
       kulala-fmt
       prettierd
@@ -78,7 +80,7 @@ in
       nixfmt
       # Python with openpyxl, used by the xls-viewer.nvim plugin (python_cmd = 'python3').
       (python3.withPackages (ps: [ ps.openpyxl ]))
-      # Encrypts the Claude Code backup before it is copied to Google Drive (bin/claude-backup-drive).
+      # Encrypts the Claude Code backup before it is copied to Google Drive (bin/mac-backup-drive).
       age
       ripgrep
       rtk
@@ -93,6 +95,8 @@ in
       wget
       yaml-language-server
       yt-dlp
+      # zbarimg: read the QR code from a Google Authenticator export.
+      zbar
       zoxide
     ];
 
