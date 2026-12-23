@@ -101,3 +101,7 @@ alias kill_port='~/scripts/kill-port.sh'
 
 # Claude Code
 alias ca='claude --enable-auto-mode'
+
+# Chrome: automation Chrome (separate profile, port 9223) and the Default profile (Work)
+alias chrome-automation='sh ~/p/playwright-tools/bin/start-automation-chrome.sh'
+alias chrome-default='open -na "Google Chrome" --args --profile-directory=Default --no-first-run'
