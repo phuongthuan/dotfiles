@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Mirror the working-tree files of git repos into ~/Documents/git-backup, so Drive for Desktop syncs them to Computers.
+# Commits are not copied because git and GitHub already keep them. The mirror holds tracked files and new files that
+# are not ignored, so uncommitted work is included. .git and ignored files such as zsh/secret.zsh are never copied.
+# The run aborts for a repo if a token-shaped string is found in it.
+set -euo pipefail
+
+BACKUP_ROOT="$HOME/Documents/git-backup"
+REPOS=("$HOME/p/dotfiles" "$HOME/p/agents")
+TOKEN_PATTERN='ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-|eyJ[A-Za-z0-9_-]{15,}'
+
+log() {
+  printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"
+}
+
+for repo in "${REPOS[@]}"; do
+  name=$(basename "$repo")
+  stage=$(mktemp -d)
+
+  # 1. Stage the files git reports: tracked, plus untracked and not ignored. Deleted files are skipped.
+  git -C "$repo" ls-files -z -co --exclude-standard | while IFS= read -r -d '' f; do
+    [[ -f "$repo/$f" ]] || continue
+    mkdir -p "$stage/$(dirname "$f")"
+    cp -p "$repo/$f" "$stage/$f"
+  done
+
+  # 2. Gate: refuse to mirror this repo if a token-shaped string is present.
+  if grep -rqE "$TOKEN_PATTERN" "$stage"; then
+    log "ABORT $name: token-shaped string found. Nothing written for this repo."
+    grep -rlE "$TOKEN_PATTERN" "$stage" || true
+    rm -rf "$stage"
+    exit 1
+  fi
+
+  # 3. Mirror into the backup folder. rsync writes only changed files and removes files no longer in the repo.
+  dest="$BACKUP_ROOT/$name"
+  mkdir -p "$dest"
+  rsync -a --delete "$stage"/ "$dest"/
+  log "Mirrored $name: $(find "$dest" -type f | wc -l | tr -d ' ') files to $dest"
+  rm -rf "$stage"
+done

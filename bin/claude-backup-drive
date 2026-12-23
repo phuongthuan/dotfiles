@@ -12,7 +12,7 @@ OUT_DIR="$HOME/Documents/claude-backup"
 RECIPIENT="$HOME/.config/claude-backup/age-recipient.txt"
 ARCHIVE_NAME="claude-backup.tar.gz.age"
 SECRET_KEYWORDS='(password|passwd|secret|api[_-]?key|access[_-]?token|bearer)'
-TOKEN_PATTERN='ghp_[A-Za-z0-9]{20,}|github_pat_|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-|eyJ[A-Za-z0-9_-]{15,}'
+TOKEN_PATTERN='ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-|eyJ[A-Za-z0-9_-]{15,}'
 
 log() {
   printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"
