@@ -14,6 +14,7 @@ let
   # EH repos under ~/p/eh that get a personal CLAUDE.local.md. The file lives in the agents repo
   # at eh/<repo>/CLAUDE.local.md. Add a repo here and create that file together.
   ehRepos = [
+    "code-push-server"
     "eh-mobile-pro"
     "employment-hero"
     "feature-flag-api"
