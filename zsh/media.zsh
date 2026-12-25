@@ -158,26 +158,26 @@ pls() {
 }
 
 # Mute / unmute system sound
-# Usage: mute [on|off] — toggles if no argument given
-mute() {
+# Usage: sound [on|off] - on unmutes, off mutes; toggles if no argument given
+sound() {
   case "$1" in
   on)
-    osascript -e 'set volume output muted true'
-    echo -e "\033[32mSound muted 🔇\033[0m"
+    osascript -e 'set volume output muted false'
+    echo -e "\033[32mSound ON 🔊\033[0m"
     ;;
   off)
-    osascript -e 'set volume output muted false'
-    echo -e "\033[32mSound unmuted 🔊\033[0m"
+    osascript -e 'set volume output muted true'
+    echo -e "\033[32mSound OFF 🔇\033[0m"
     ;;
   *)
     local is_muted
     is_muted=$(osascript -e 'output muted of (get volume settings)')
     if [ "$is_muted" = "true" ]; then
       osascript -e 'set volume output muted false'
-      echo -e "\033[32mSound unmuted 🔊\033[0m"
+      echo -e "\033[32mSound ON 🔊\033[0m"
     else
       osascript -e 'set volume output muted true'
-      echo -e "\033[32mSound muted 🔇\033[0m"
+      echo -e "\033[32mSound OFF 🔇\033[0m"
     fi
     ;;
   esac
