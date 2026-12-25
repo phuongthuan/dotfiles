@@ -147,7 +147,9 @@ nmap('<leader>Z', f.delete_other_buffers, { desc = 'Delete All Buffers Except Cu
 
 nmap('<leader>od', ':e ~/p/draft.md<cr>', { desc = 'Open Draft File' })
 
-nmap('<leader>oc', ':e ~/AGENTS.md<cr>', { desc = 'Open AGENTS.md File' })
+nmap('<leader>oc', ':e ~/.claude/CLAUDE.md<cr>', { desc = 'Open Global CLAUDE.md File' })
+
+nmap('<leader>ce', ':e ~/p/eh/.secrets/credentials.env<cr>', { desc = 'Open EH Credential File' })
 
 -- Open lsp.log file
 nmap('<leader>ll', ':e ~/.local/state/nvim/lsp.log<cr>', { desc = 'Open Lsp Log File' })
