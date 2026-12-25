@@ -80,7 +80,11 @@ in
       neovim
       nixfmt
       # Python with openpyxl, used by the xls-viewer.nvim plugin (python_cmd = 'python3').
-      (python3.withPackages (ps: [ ps.openpyxl ]))
+      # pyotp: TOTP codes for manage-permission skills (scripts/totp.sh).
+      (python3.withPackages (ps: [
+        ps.openpyxl
+        ps.pyotp
+      ]))
       # Encrypts the Claude Code backup before it is copied to Google Drive (bin/mac-backup-drive).
       age
       ripgrep
