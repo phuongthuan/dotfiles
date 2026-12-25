@@ -1,0 +1,144 @@
+#!/bin/sh
+# compress-video: shrink a screen recording so it fits a Confluence page or a GitHub PR.
+# Files of 15 MB or less are left alone. Larger files are re-encoded with two-pass H.264 at a bitrate
+# that aims for 14 MB. The input file is never changed.
+#
+# Usage:
+#   compress-video INPUT [OUTPUT]
+#
+# Notes:
+# - OUTPUT defaults to INPUT with "-compressed.mp4" in the same folder.
+# - 1080 px (shorter side) is the lowest resolution. A source taller than that is scaled down to 1080 px,
+#   and that output is accepted even when it is larger than 15 MB. A source of 1080 px or less keeps its
+#   size, and its bitrate is lowered until the file is under 15 MB.
+# - Sizes in the result line use decimal MB (10^6 bytes), the same unit as the 15 MB limit.
+# - The command stops if OUTPUT already exists, so it never overwrites a file.
+set -eu
+
+LIMIT_BYTES=15000000  # files at or below this size are not compressed
+TARGET_BYTES=14000000 # the encoder aims for this size
+SCALE_TO=1080         # a shorter side above this is scaled down to it; this is also the lowest resolution
+MIN_KBPS=2000         # video bitrate floor for scaled output, so long videos stay sharp
+AUDIO_KBPS=128
+MAX_ATTEMPTS=3
+
+case "${1:-}" in
+-h | --help)
+  awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
+  exit 0
+  ;;
+esac
+
+if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+  echo "usage: compress-video INPUT [OUTPUT]" >&2
+  exit 2
+fi
+
+IN="$1"
+if [ ! -f "$IN" ]; then
+  echo "compress-video: no such file: $IN" >&2
+  exit 1
+fi
+
+IN_BYTES=$(stat -f %z "$IN")
+if [ "$IN_BYTES" -le "$LIMIT_BYTES" ]; then
+  awk -v b="$IN_BYTES" -v p="$IN" 'BEGIN {
+    printf "%.1f MB, already 15 MB or less, not compressed: %s\n", b / 1000000, p
+  }'
+  exit 0
+fi
+
+if [ "$#" -eq 2 ]; then
+  OUT="$2"
+else
+  OUT="${IN%.*}-compressed.mp4"
+fi
+
+if [ -e "$OUT" ]; then
+  echo "compress-video: output already exists: $OUT" >&2
+  exit 1
+fi
+
+WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$IN")
+HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$IN")
+DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$IN")
+HAS_AUDIO=$(ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "$IN" | head -n 1)
+
+AUDIO=0
+if [ -n "$HAS_AUDIO" ]; then
+  AUDIO=$AUDIO_KBPS
+fi
+
+if [ "$WIDTH" -ge "$HEIGHT" ]; then
+  SRC_SHORT=$HEIGHT
+else
+  SRC_SHORT=$WIDTH
+fi
+
+# Video bitrate for the size target. The 3% margin keeps room for the MP4 container.
+KBPS=$(awk -v t="$TARGET_BYTES" -v d="$DURATION" -v a="$AUDIO" \
+  'BEGIN { printf "%d", t * 8 / 1000 / d * 0.97 - a }')
+
+if [ "$SRC_SHORT" -gt "$SCALE_TO" ]; then
+  SCALED=1
+  if [ "$WIDTH" -ge "$HEIGHT" ]; then
+    FILTER="scale=-2:$SCALE_TO"
+  else
+    FILTER="scale=$SCALE_TO:-2"
+  fi
+  if [ "$KBPS" -lt "$MIN_KBPS" ]; then
+    KBPS=$MIN_KBPS
+  fi
+else
+  SCALED=0
+  FILTER="null"
+  if [ "$KBPS" -lt 100 ]; then
+    echo "compress-video: a ${DURATION%.*} s video cannot fit under 15 MB at this resolution" >&2
+    exit 1
+  fi
+fi
+
+# Encode into a temp folder first, so a failed run never leaves a partial file at OUTPUT.
+TMP=$(mktemp -d "${TMPDIR:-/tmp}/compress-video.XXXXXX")
+trap 'rm -rf "$TMP"' EXIT
+PASSLOG="$TMP/passlog"
+RESULT="$TMP/out.mp4"
+
+# passthrough keeps every source frame. The default drops frames on variable-rate recordings (TC-05 lost
+# 55 of 1147 frames). Both passes must use the same frames, or the second pass warns about mismatched stats.
+attempt=1
+while :; do
+  ffmpeg -hide_banner -loglevel error -y -i "$IN" \
+    -map 0:v:0 -vf "$FILTER" -fps_mode passthrough \
+    -c:v libx264 -preset medium -b:v "${KBPS}k" \
+    -pass 1 -passlogfile "$PASSLOG" -an -f null /dev/null
+
+  ffmpeg -hide_banner -loglevel error -y -i "$IN" \
+    -map 0:v:0 -map '0:a?' -vf "$FILTER" -fps_mode passthrough \
+    -c:v libx264 -preset medium -b:v "${KBPS}k" \
+    -pass 2 -passlogfile "$PASSLOG" \
+    -c:a aac -b:a "${AUDIO_KBPS}k" -pix_fmt yuv420p -movflags +faststart \
+    "$RESULT"
+
+  OUT_BYTES=$(stat -f %z "$RESULT")
+  # A scaled output is accepted at any size. Otherwise retry with a lower bitrate while it is over the limit.
+  if [ "$SCALED" -eq 1 ] || [ "$OUT_BYTES" -le "$LIMIT_BYTES" ] || [ "$attempt" -ge "$MAX_ATTEMPTS" ]; then
+    break
+  fi
+  attempt=$((attempt + 1))
+  KBPS=$(awk -v v="$KBPS" 'BEGIN { printf "%d", v * 0.9 }')
+done
+
+if [ "$SCALED" -eq 0 ] && [ "$OUT_BYTES" -gt "$LIMIT_BYTES" ]; then
+  echo "compress-video: still over 15 MB after $MAX_ATTEMPTS attempts" >&2
+  exit 1
+fi
+
+mv "$RESULT" "$OUT"
+
+OUT_WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 "$OUT")
+OUT_HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$OUT")
+awk -v a="$IN_BYTES" -v b="$OUT_BYTES" -v ow="$OUT_WIDTH" -v oh="$OUT_HEIGHT" -v vk="$KBPS" -v out="$OUT" 'BEGIN {
+  printf "%s\n", out
+  printf "%.1f MB -> %.1f MB, %sx%s, video %d kbps\n", a / 1000000, b / 1000000, ow, oh, vk
+}'

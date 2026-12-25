@@ -14,6 +14,7 @@ let
     "capture-win"
     "mac-backup-drive"
     "keep-awake"
+    "compress-video"
   ];
   binLinks = lib.listToAttrs (
     map (name: {
