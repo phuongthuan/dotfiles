@@ -59,6 +59,9 @@ in
       AppleInterfaceStyle = "Dark";
       KeyRepeat = 2;
       InitialKeyRepeat = 15;
+      # false: F1 to F12 send the hardware features (brightness, volume). Hold fn for the F-keys.
+      # true: F1 to F12 are standard F-keys. System Settings > Keyboard > Function Keys.
+      "com.apple.keyboard.fnState" = false;
     };
 
     finder = {
@@ -77,5 +80,16 @@ in
       TrackpadThreeFingerDrag = true; # Drag windows and items with three fingers.
     };
     dock.autohide = true;
+
+    # Hide two menu bar icons. Spotlight stays available with Cmd+Space, and input sources still switch with
+    # their shortcut. The keys were read from the live defaults on macOS 26.
+    CustomUserPreferences = {
+      "com.apple.Spotlight" = {
+        "NSStatusItem VisibleCC Item-0" = false; # Spotlight menu bar icon
+      };
+      "com.apple.TextInputMenu" = {
+        visible = false; # Input source menu bar icon
+      };
+    };
   };
 }
