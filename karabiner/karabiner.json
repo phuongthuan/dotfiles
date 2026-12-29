@@ -7,12 +7,8 @@
                         "description": "Remap F1 to capture-area script",
                         "manipulators": [
                             {
-                                "from": { "key_code": "f1" },
-                                "to": [
-                                    {
-                                        "shell_command": "~/.local/bin/capture-area"
-                                    }
-                                ],
+                                "from": { "key_code": "f1", "modifiers": { "optional": ["fn"] } },
+                                "to": [{ "shell_command": "~/.local/bin/capture-area" }],
                                 "type": "basic"
                             }
                         ]
@@ -21,12 +17,8 @@
                         "description": "Remap F2 to capture-win script",
                         "manipulators": [
                             {
-                                "from": { "key_code": "f2" },
-                                "to": [
-                                    {
-                                        "shell_command": "~/.local/bin/capture-win"
-                                    }
-                                ],
+                                "from": { "key_code": "f2", "modifiers": { "optional": ["fn"] } },
+                                "to": [{ "shell_command": "~/.local/bin/capture-win" }],
                                 "type": "basic"
                             }
                         ]
@@ -35,7 +27,7 @@
                         "description": "Remap F3 to open Clippy Snippets (Command+Shift+V)",
                         "manipulators": [
                             {
-                                "from": { "key_code": "f3" },
+                                "from": { "key_code": "f3", "modifiers": { "optional": ["fn"] } },
                                 "to": [
                                     {
                                         "key_code": "v",
@@ -50,7 +42,7 @@
                         "description": "Remap F4 to Toggle vi/en (Control+Shift)",
                         "manipulators": [
                             {
-                                "from": { "key_code": "f4" },
+                                "from": { "key_code": "f4", "modifiers": { "optional": ["fn"] } },
                                 "to": [
                                     {
                                         "key_code": "left_shift",
@@ -65,7 +57,7 @@
                         "description": "Remap F5 to Lock Screen (Control+Command+Q)",
                         "manipulators": [
                             {
-                                "from": { "key_code": "f5" },
+                                "from": { "key_code": "f5", "modifiers": { "optional": ["fn"] } },
                                 "to": [
                                     {
                                         "key_code": "q",
@@ -77,36 +69,10 @@
                         ]
                     },
                     {
-                        "description": "Remap F6 to Toggle iOS Simulator DevTool (Command+Command+Z)",
-                        "manipulators": [
-                            {
-                                "from": { "key_code": "f6" },
-                                "to": [
-                                    {
-                                        "key_code": "z",
-                                        "modifiers": ["left_command", "left_control"]
-                                    }
-                                ],
-                                "type": "basic"
-                            }
-                        ]
-                    },
-                    {
-                        "description": "Remap F11 to open WezTerm",
-                        "enabled": false,
-                        "manipulators": [
-                            {
-                                "from": { "key_code": "f4" },
-                                "to": [{ "shell_command": "/bin/sh /Users/thuan/.dotfiles/wezterm/open_wezterm.sh" }],
-                                "type": "basic"
-                            }
-                        ]
-                    },
-                    {
                         "description": "Remap F12 to open Finder",
                         "manipulators": [
                             {
-                                "from": { "key_code": "f12" },
+                                "from": { "key_code": "f12", "modifiers": { "optional": ["fn"] } },
                                 "to": [{ "shell_command": "open -a Finder" }],
                                 "type": "basic"
                             }
@@ -123,10 +89,6 @@
                         "vendor_id": 10730
                     },
                     "simple_modifications": [
-                        {
-                            "from": { "key_code": "caps_lock" },
-                            "to": [{ "key_code": "left_control" }]
-                        },
                         {
                             "from": { "key_code": "delete_forward" },
                             "to": [{ "key_code": "left_option" }]
@@ -152,18 +114,10 @@
                             "to": [{ "consumer_key_code": "volume_decrement" }]
                         }
                     ]
-                },
-                {
-                    "identifiers": { "is_keyboard": true },
-                    "ignore": true
                 }
             ],
-            "name": "Kinesis Advantage2 QD",
-            "selected": true,
-            "virtual_hid_keyboard": { "keyboard_type_v2": "ansi" }
-        },
-        {
             "name": "Default",
+            "selected": true,
             "simple_modifications": [
                 {
                     "from": { "key_code": "caps_lock" },
