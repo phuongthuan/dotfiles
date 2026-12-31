@@ -100,7 +100,7 @@ alias start_emulator='~/scripts/start-android-emulator.sh'
 alias kill_port='~/scripts/kill-port.sh'
 
 # Claude Code
-alias ca='claude --enable-auto-mode'
+alias ca='claude --enable-auto-mode --effort'
 
 # Chrome: automation Chrome (separate profile, port 9223) and the Default profile (Work)
 alias chrome-automation='sh ~/p/playwright-tools/bin/start-automation-chrome.sh'
