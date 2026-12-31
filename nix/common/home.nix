@@ -129,11 +129,14 @@ in
       # Link only config files. These directories also hold runtime state (sockets, logs, database).
       ".config/herdr/config.toml".source = link "herdr/config.toml";
 
-      # Claude Code settings (theme, model, and the rtk PreToolUse hook). Edits made by Claude Code write through the link.
-      ".claude/settings.json".source = link "claude/settings.json";
+      # Claude Code user settings, hooks and status line live in the agents repo, which is private.
+      # Edits made by Claude Code write through the link.
+      ".claude/settings.json".source =
+        config.lib.file.mkOutOfStoreSymlink "${home}/p/agents/claude/settings.json";
 
-      # Status line script, referenced by statusLine in claude/settings.json.
-      ".claude/statusline.sh".source = link "claude/statusline.sh";
+      # Status line script, referenced by statusLine in settings.json.
+      ".claude/statusline.sh".source =
+        config.lib.file.mkOutOfStoreSymlink "${home}/p/agents/claude/statusline.sh";
 
       # Agent instructions live in the agents repo. Both names point at the same file.
       ".claude/CLAUDE.md".source =
