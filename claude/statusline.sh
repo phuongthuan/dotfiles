@@ -4,7 +4,6 @@ input=$(cat)
 MODEL=$(echo "$input" | jq -r '.model.display_name')
 EFFORT=$(echo "$input" | jq -r '.effort.level // empty')
 CWD=$(echo "$input" | jq -r '.workspace.current_dir // empty')
-SESSION_CENTS=$(echo "$input" | jq -r '(.cost.total_cost_usd // 0) * 100')
 SESSION_NAME=$(echo "$input" | jq -r '.session_name // empty')
 PCT=$(echo "$input" | jq -r '.context_window.used_percentage // 0' | cut -d. -f1)
 # INPUT_TOKEN=$(echo "$input" | jq -r '.context_window.total_input_tokens // 0')
@@ -83,8 +82,6 @@ if [ -n "$CWD" ]; then
   DIR_PART=" | ${CWD##*/}${BRANCH:+ ($BRANCH)}"
 fi
 
-COST_PART=" | \$$(to_usd "$SESSION_CENTS") session"
-
 SPEND_PART=""
 if [ -f "$CACHE_FILE" ] && jq -e '.extra_usage.is_enabled' "$CACHE_FILE" >/dev/null 2>&1; then
   read -r USED LIMIT USED_PCT < <(jq -r \
@@ -96,7 +93,7 @@ fi
 NAME_PART=${SESSION_NAME:+" | $SESSION_NAME"}
 
 # ── Output ────────────────────────────────────────────────────────────────────
-# The session name goes last, so a narrow terminal cuts it before the numbers.
-# It is free text, so print it with %s to keep backslashes literal.
+# The numbers go before the names, so a narrow terminal cuts the names first.
+# Names are free text, so print them with %s to keep backslashes literal.
 CTX_PART=" | $(pct_color "$PCT")${PCT}%${RESET} ctx"
-printf '%s\n' "${CYAN}${MODEL_PART}${RESET}${DIR_PART}${CTX_PART}${COST_PART}${SPEND_PART}${TOKEN_PART}${NAME_PART}"
+printf '%s\n' "${CYAN}${MODEL_PART}${RESET}${CTX_PART}${SPEND_PART}${TOKEN_PART}${NAME_PART}${DIR_PART}"
