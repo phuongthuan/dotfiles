@@ -2,15 +2,32 @@
 input=$(cat)
 
 MODEL=$(echo "$input" | jq -r '.model.display_name')
-INPUT_TOKEN=$(echo "$input" | jq -r '.context_window.total_input_tokens // 0')
-OUTPUT_TOKEN=$(echo "$input" | jq -r '.context_window.total_output_tokens // 0')
+EFFORT=$(echo "$input" | jq -r '.effort.level // empty')
+CWD=$(echo "$input" | jq -r '.workspace.current_dir // empty')
+SESSION_CENTS=$(echo "$input" | jq -r '(.cost.total_cost_usd // 0) * 100')
+SESSION_NAME=$(echo "$input" | jq -r '.session_name // empty')
 PCT=$(echo "$input" | jq -r '.context_window.used_percentage // 0' | cut -d. -f1)
-SESSION_ID=$(echo "$input" | jq -r '.session_id')
-PCT=${PCT:-0}
-[ "$PCT" -lt 0 ] && PCT=0
-[ "$PCT" -gt 100 ] && PCT=100
+# INPUT_TOKEN=$(echo "$input" | jq -r '.context_window.total_input_tokens // 0')
+# OUTPUT_TOKEN=$(echo "$input" | jq -r '.context_window.total_output_tokens // 0')
 
-GREEN='\033[32m'; YELLOW='\033[33m'; RED='\033[31m'; CYAN='\033[36m'; RESET='\033[0m'
+GREEN=$'\033[32m'; YELLOW=$'\033[33m'; RED=$'\033[31m'; CYAN=$'\033[36m'; RESET=$'\033[0m'
+
+# Color for a percentage: red from 90, yellow from 70, green below.
+pct_color() {
+  if   [ "$1" -ge 90 ]; then echo "$RED"
+  elif [ "$1" -ge 70 ]; then echo "$YELLOW"
+  else echo "$GREEN"; fi
+}
+
+# Cents to dollars, without a trailing ".00".
+to_usd() {
+  awk -v cents="$1" 'BEGIN { usd = sprintf("%.2f", cents / 100); sub(/\.00$/, "", usd); print usd }'
+}
+
+# Seconds since a file was last modified.
+file_age() {
+  echo $(( $(date +%s) - $(stat -f %m "$1" 2>/dev/null || stat -c %Y "$1") ))
+}
 
 # ── OAuth token ───────────────────────────────────────────────────────────────
 get_oauth_token() {
@@ -27,24 +44,15 @@ get_oauth_token() {
   fi
 }
 
-# ── Fetch extra usage (cached 5 min) ──────────────────────────────────────────
+# ── Fetch extra usage (cached 5 min, 10 min back-off after a failure) ─────────
 CACHE_DIR="$HOME/.claude/cache"
 CACHE_FILE="$CACHE_DIR/statusline-usage-cache.json"
 NEG_CACHE="$CACHE_DIR/statusline-usage-neg-cache"
 mkdir -p "$CACHE_DIR"
 
-SPENT="?"; LIMIT="?"; EXTRA_PCT=0; EXTRA_ENABLED=false
-now=$(date +%s)
-
 needs_refresh=true
-if [ -f "$CACHE_FILE" ]; then
-  age=$(( now - $(stat -f %m "$CACHE_FILE" 2>/dev/null || stat -c %Y "$CACHE_FILE") ))
-  [ "$age" -lt 300 ] && needs_refresh=false
-fi
-if $needs_refresh && [ -f "$NEG_CACHE" ]; then
-  neg_age=$(( now - $(stat -f %m "$NEG_CACHE" 2>/dev/null || stat -c %Y "$NEG_CACHE") ))
-  [ "$neg_age" -lt 600 ] && needs_refresh=false
-fi
+[ -f "$CACHE_FILE" ] && [ "$(file_age "$CACHE_FILE")" -lt 300 ] && needs_refresh=false
+[ -f "$NEG_CACHE" ] && [ "$(file_age "$NEG_CACHE")" -lt 600 ] && needs_refresh=false
 
 if $needs_refresh; then
   TOKEN=$(get_oauth_token)
@@ -64,39 +72,31 @@ if $needs_refresh; then
   fi
 fi
 
-USAGE_DATA=""
-[ -f "$CACHE_FILE" ] && USAGE_DATA=$(cat "$CACHE_FILE")
+# ── Parts ─────────────────────────────────────────────────────────────────────
+MODEL_PART="[$MODEL${EFFORT:+ · $EFFORT}]"
 
-if [ -n "$USAGE_DATA" ]; then
-  EXTRA_ENABLED=$(echo "$USAGE_DATA" | jq -r '.extra_usage.is_enabled // false')
-  if [ "$EXTRA_ENABLED" = "true" ]; then
-    SPENT=$(echo "$USAGE_DATA" | jq -r '.extra_usage.used_credits // 0' | awk '{printf "%.2f", $1/100}')
-    LIMIT=$(echo "$USAGE_DATA" | jq -r '.extra_usage.monthly_limit // 0' | awk '{printf "%.2f", $1/100}')
-    EXTRA_PCT=$(echo "$USAGE_DATA" | jq -r '.extra_usage.utilization // 0' | awk '{printf "%.0f", $1}')
-  fi
+# Directory name and git branch, or the short commit on a detached HEAD.
+DIR_PART=""
+if [ -n "$CWD" ]; then
+  BRANCH=$(git -C "$CWD" branch --show-current 2>/dev/null)
+  [ -z "$BRANCH" ] && BRANCH=$(git -C "$CWD" rev-parse --short HEAD 2>/dev/null)
+  DIR_PART=" | ${CWD##*/}${BRANCH:+ ($BRANCH)}"
 fi
 
-# ── Context bar ───────────────────────────────────────────────────────────────
-if   [ "$PCT" -ge 90 ]; then BAR_COLOR="$RED"
-elif [ "$PCT" -ge 70 ]; then BAR_COLOR="$YELLOW"
-else BAR_COLOR="$GREEN"; fi
+COST_PART=" | \$$(to_usd "$SESSION_CENTS") session"
 
-FILLED=$((PCT / 10)); EMPTY=$((10 - FILLED))
-CTX_BAR=$(printf "%${FILLED}s" | tr ' ' '█')$(printf "%${EMPTY}s" | tr ' ' '░')
-
-# ── Spend bar (matches context bar style) ─────────────────────────────────────
-if [ "$EXTRA_ENABLED" = "true" ]; then
-  [ "$EXTRA_PCT" -gt 100 ] && EXTRA_PCT=100
-  if   [ "$EXTRA_PCT" -ge 90 ]; then SPEND_COLOR="$RED"
-  elif [ "$EXTRA_PCT" -ge 70 ]; then SPEND_COLOR="$YELLOW"
-  else SPEND_COLOR="$GREEN"; fi
-  SFILLED=$((EXTRA_PCT / 10)); SEMPTY=$((10 - SFILLED))
-  SPEND_BAR=$(printf "%${SFILLED}s" | tr ' ' '█')$(printf "%${SEMPTY}s" | tr ' ' '░')
-  SPEND_PART=" | ${SPEND_COLOR}${SPEND_BAR}${RESET} ${CYAN}\$${SPENT}/\$${LIMIT}${RESET}"
-else
-  SPEND_PART=""
+SPEND_PART=""
+if [ -f "$CACHE_FILE" ] && jq -e '.extra_usage.is_enabled' "$CACHE_FILE" >/dev/null 2>&1; then
+  read -r USED LIMIT USED_PCT < <(jq -r \
+    '.extra_usage | "\(.used_credits // 0) \(.monthly_limit // 0) \(.utilization // 0 | round)"' "$CACHE_FILE")
+  SPEND_PART=" | $(pct_color "$USED_PCT")\$$(to_usd "$USED")/\$$(to_usd "$LIMIT")${RESET}"
 fi
+
+# TOKEN_PART=" | ⬆️  ${GREEN}${INPUT_TOKEN}${RESET} | ⬇️  ${YELLOW}${OUTPUT_TOKEN}${RESET}"
+NAME_PART=${SESSION_NAME:+" | $SESSION_NAME"}
 
 # ── Output ────────────────────────────────────────────────────────────────────
-echo -e "${CYAN}[$MODEL]${RESET} | ⬆️  ${GREEN}${INPUT_TOKEN}${RESET} | ⬇️  ${YELLOW}${OUTPUT_TOKEN}${RESET}"
-echo -e "${BAR_COLOR}${CTX_BAR}${RESET} ${PCT}% ctx${SPEND_PART}"
+# The session name goes last, so a narrow terminal cuts it before the numbers.
+# It is free text, so print it with %s to keep backslashes literal.
+CTX_PART=" | $(pct_color "$PCT")${PCT}%${RESET} ctx"
+printf '%s\n' "${CYAN}${MODEL_PART}${RESET}${DIR_PART}${CTX_PART}${COST_PART}${SPEND_PART}${TOKEN_PART}${NAME_PART}"
