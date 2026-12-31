@@ -621,7 +621,7 @@ local function statusline()
       if mtime < 0 then
         return ''
       end
-      return vim.fn.strftime('%Y-%m-%d %H:%M', mtime) .. ' '
+      return vim.fn.strftime('%H:%M %d-%m-%Y', mtime) .. ' '
     end,
     hl = { fg = colors.gray },
   }
