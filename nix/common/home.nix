@@ -71,6 +71,8 @@ in
       oath-toolkit
       # Formatters for conform.nvim (nvim/plugin/format.lua).
       kulala-fmt
+      # Also used by claude/hooks/notes-markdown-tables.sh, which needs `--write`.
+      prettier
       prettierd
       rubocop
       ruff

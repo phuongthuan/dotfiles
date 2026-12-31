@@ -10,19 +10,19 @@
 set -u
 
 NOTES_ROOT="${NOTES_ROOT:-$HOME/Documents/Notes}"
-PRETTIER="${NOTES_PRETTIER:-$HOME/p/eh/eh-mobile-pro/node_modules/.bin/prettier}"
+PRETTIER="${NOTES_PRETTIER:-$(command -v prettier)}"
 MAX_COLS=120
 
 file=$(jq -r '.tool_input.file_path // empty' 2>/dev/null)
 [ -n "$file" ] || exit 0
 
 case "$file" in
-  "$NOTES_ROOT"/*.md) ;;
-  *) exit 0 ;;
+"$NOTES_ROOT"/*.md) ;;
+*) exit 0 ;;
 esac
 
 case "$file" in
-  */backup/*) exit 0 ;;
+*/backup/*) exit 0 ;;
 esac
 
 [ -f "$file" ] || exit 0
