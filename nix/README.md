@@ -2,15 +2,12 @@
 
 Nix configuration for the MacBook Pro (nix-darwin).
 
-Status: not built or activated yet.
-Validate it on a machine before relying on it.
-
 ## Layout
 
 - `flake.nix`: inputs and the `mbp` macOS host.
 - `common/home.nix`: packages and symlinks for the user environment.
-- `darwin/system.nix`: nix-darwin system settings, GUI apps (including Karabiner-Elements, installed as a package only), fonts, Oh My Zsh with its plugin, and the AeroSpace service.
-  The nix-darwin Karabiner module is not used: with nixpkgs 15.7.0 its activation fails.
+- `darwin/system.nix`: nix-darwin system settings, GUI apps, fonts, Oh My Zsh with its plugin, and the AeroSpace service.
+  Karabiner-Elements is not installed by Nix, see [Apps installed by hand](#apps-installed-by-hand).
 - `darwin/home.nix`: user files that only exist on macOS (AeroSpace, Karabiner, MPD).
 
 The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
@@ -42,7 +39,6 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
 
    ```bash
    git clone git@github.com:phuongthuan/dotfiles.git ~/p/dotfiles
-   git -C ~/p/dotfiles switch nix-darwin
    git clone git@github.com:phuongthuan/agents.git ~/p/agents
    ```
 
@@ -86,6 +82,7 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
    sudo mv /etc/zshenv /etc/zshenv.before-nix-darwin
    sudo mv /etc/zshrc /etc/zshrc.before-nix-darwin
    ```
+
    Home Manager renames any existing file it would replace to `<name>.backup`, so check for `*.backup` files after the first switch.
 
 8. After the first switch, use `darwin-rebuild` directly:
@@ -93,8 +90,6 @@ The username is set once in `flake.nix`. The home directory is `/Users/<user>`.
    ```bash
    sudo darwin-rebuild switch --flake ~/p/dotfiles/nix#mbp
    ```
-
-9. Commit `nix/flake.lock` once it has been generated.
 
 ## Manual steps not covered by Nix yet
 
@@ -111,12 +106,12 @@ Ghostty is not available in nixpkgs for macOS. Karabiner-Elements from nixpkgs i
 Ghostty's checksum comes from Homebrew's cask metadata on 2026-12-15. Karabiner's comes from the sha256 digest on its GitHub release.
 Check the downloaded file with `shasum -a 256 <file>`.
 
-| App | Version | Download | sha256 |
-|---|---|---|---|
-| Ghostty | 1.4.0 | https://release.files.ghostty.org/1.4.0/Ghostty.dmg | 3a02075dbd24318d778426af41dee5507d53ecc4578ede96912ec9ce6d18d3e8 |
-| Karabiner-Elements | 17.0.0 | https://github.com/pqrs-org/Karabiner-Elements/releases/download/v17.0.0/Karabiner-Elements-17.0.0.dmg | 97730c7d4dc831cf2fb5b5ee534ed19f885b205bf8470bf6b201f932046a53aa |
+- Ghostty 1.4.0: [Ghostty.dmg](https://release.files.ghostty.org/1.4.0/Ghostty.dmg)
+  - sha256: `3a02075dbd24318d778426af41dee5507d53ecc4578ede96912ec9ce6d18d3e8`
+- Karabiner-Elements 17.0.0: [Karabiner-Elements-17.0.0.dmg](https://github.com/pqrs-org/Karabiner-Elements/releases/download/v17.0.0/Karabiner-Elements-17.0.0.dmg)
+  - sha256: `97730c7d4dc831cf2fb5b5ee534ed19f885b205bf8470bf6b201f932046a53aa`
 
-When a version changes, update this table and the checksum together.
+When a version changes, update the link and the checksum together.
 Karabiner-Elements also needs its DriverKit extension approved in System Settings > General > Login Items & Extensions.
 
 ## Day to day
@@ -124,9 +119,61 @@ Karabiner-Elements also needs its DriverKit extension approved in System Setting
 - Edit configs in `~/p/dotfiles`. Out-of-store symlinks mean changes take effect without a rebuild.
 - Change CLI packages and shared user files in `common/home.nix`, GUI apps and fonts in `darwin/system.nix`, and macOS-only files in `darwin/home.nix`. Then run `darwin-rebuild switch`.
 - Nix only sees git-tracked files, so run `git add` on new files before building.
-- Upgrading Neovim (and every other nixpkgs package) means `nix flake update nixpkgs`, then `darwin-rebuild switch`, then commit `flake.lock`.
+- Package versions, Neovim included, change only when `flake.lock` changes, see [Updating packages](#updating-packages).
 - Personal skills live in `~/p/agents/skills`. Each one is linked into `~/.claude/skills` by an activation step, so a new skill appears after `darwin-rebuild switch`.
   `aikido-device-protection` is skipped because another tool generates it. `~/.claude/skills` is a real directory, so `synced` and `.trash` are left alone.
+
+## Updating packages
+
+Update everything about every 3 months.
+`nixpkgs` follows `nixpkgs-unstable`, so each update brings many changes.
+
+1. Update all three inputs together, because nix-darwin and Home Manager are developed against a recent nixpkgs.
+
+   ```bash
+   cd ~/p/dotfiles/nix
+   nix flake update
+   ```
+
+2. Build without activating, then read which versions change.
+
+   ```bash
+   darwin-rebuild build --flake ~/p/dotfiles/nix#mbp
+   nix store diff-closures /run/current-system ./result
+   ```
+
+3. Activate the new system.
+
+   ```bash
+   sudo darwin-rebuild switch --flake ~/p/dotfiles/nix#mbp
+   ```
+
+4. Try Neovim, herdr and AeroSpace.
+5. In step 7 of [Bootstrap on a fresh Mac](#bootstrap-on-a-fresh-mac), set the new nix-darwin revision.
+
+   ```bash
+   jq -r '.nodes["nix-darwin"].locked.rev' flake.lock
+   ```
+
+6. Commit `flake.lock` together with that change.
+
+If the build or the new system is broken, run `git restore flake.lock` and switch again.
+This works as long as the new `flake.lock` is not committed.
+
+### Between the quarterly updates
+
+Update earlier for a security fix in a tool such as `git` or `curl`, or when a tool stops working.
+To run the newest version of one tool once, without changing the system:
+
+```bash
+nix run github:NixOS/nixpkgs/nixpkgs-unstable#yt-dlp -- <url>
+```
+
+### Not covered by `nix flake update`
+
+- Determinate Nix: `sudo determinate-nixd upgrade`.
+- Language runtimes that mise manages: change `.tool-versions`, then run `mise install`.
+- Neovim plugins: run `:PackUpdate` inside Neovim.
 
 ## References
 
